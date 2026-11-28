@@ -32,7 +32,8 @@ public record Origin(
     int maxPlayers,
     List<OriginUpgrade> upgrades,
     List<String> tags,
-    Optional<OriginGui> gui
+    Optional<OriginGui> gui,
+    boolean hidden
 ) {
     public Origin {
         powerEntries = List.copyOf(powerEntries);
@@ -45,12 +46,12 @@ public record Origin(
                   Optional<Component> nameText, Optional<Component> descriptionText, float nameScrollSpeed,
                   int maxPlayers, List<OriginUpgrade> upgrades, List<String> tags) {
         this(id, powerEntries, icon, impact, order, loadingPriority, unchoosable, special, nameText, descriptionText,
-            nameScrollSpeed, maxPlayers, upgrades, tags, Optional.empty());
+            nameScrollSpeed, maxPlayers, upgrades, tags, Optional.empty(), false);
     }
 
     public Origin withPowerEntries(List<OriginPowerEntry> entries) {
         return new Origin(id, entries, icon, impact, order, loadingPriority, unchoosable, special, nameText,
-            descriptionText, nameScrollSpeed, maxPlayers, upgrades, tags, gui);
+            descriptionText, nameScrollSpeed, maxPlayers, upgrades, tags, gui, hidden);
     }
 
     public Origin(ResourceLocation id, List<OriginPowerEntry> powerEntries, IconData icon, Impact impact,
@@ -129,11 +130,12 @@ public record Origin(
             dev.overgrown.apoli.codec.LoggedOptionalField.of("upgrades", OriginUpgrade.CODEC.listOf(), List.of())
                 .forGetter(Origin::upgrades),
             TAGS_CODEC.optionalFieldOf("tags", List.of()).forGetter(Origin::tags),
-            dev.overgrown.apoli.codec.LoggedOptionalField.of("custom_gui", OriginGui.CODEC).forGetter(Origin::gui)
+            dev.overgrown.apoli.codec.LoggedOptionalField.of("custom_gui", OriginGui.CODEC).forGetter(Origin::gui),
+            Codec.BOOL.optionalFieldOf("hidden", false).forGetter(Origin::hidden)
         ).apply(instance, (powerEntries, icon, impact, order, loadingPriority, unchoosable, name, description,
-                           nameScrollSpeed, maxPlayers, upgrades, tags, gui) ->
+                           nameScrollSpeed, maxPlayers, upgrades, tags, gui, hidden) ->
             new Origin(id, powerEntries, icon, impact, order, loadingPriority, unchoosable, false, name, description,
-                nameScrollSpeed, maxPlayers, upgrades, tags, gui)));
+                nameScrollSpeed, maxPlayers, upgrades, tags, gui, hidden)));
     }
 
     public Component name() {
@@ -171,6 +173,7 @@ public record Origin(
         for (OriginUpgrade upgrade : upgrades) upgrade.write(buf);
         buf.writeCollection(tags, FriendlyByteBuf::writeUtf);
         OriginGui.writeOptional(buf, gui);
+        buf.writeBoolean(hidden);
     }
 
     public static Origin read(FriendlyByteBuf buf) {
@@ -194,7 +197,8 @@ public record Origin(
         }
         List<String> tags = buf.readList(FriendlyByteBuf::readUtf);
         Optional<OriginGui> gui = OriginGui.readOptional(buf);
+        boolean hidden = buf.readBoolean();
         return new Origin(id, powerEntries, icon, impact, order, loadingPriority, unchoosable, special,
-            nameText, descriptionText, nameScrollSpeed, maxPlayers, upgrades, tags, gui);
+            nameText, descriptionText, nameScrollSpeed, maxPlayers, upgrades, tags, gui, hidden);
     }
 }
