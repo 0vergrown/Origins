@@ -1,6 +1,75 @@
 {
-  "type": "apoli:particle",
-  "particle": "minecraft:flame",
-  "frequency": 4,
-  "hidden": true
+    "type": "apoli:multiple",
+    "hidden": true,
+    "base": {
+        "type": "apoli:particle",
+        "particle": "minecraft:flame",
+        "frequency": 4,
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "prometheus",
+            "inverted": true
+        }
+    },
+    "default": {
+        "type": "apoli:particle",
+        "particle": "minecraft:flame",
+        "frequency": 4,
+        "condition": {
+            "type": "apoli:any_of",
+            "conditions": [
+                {
+                    "type": "apoli:nbt",
+                    "nbt": "{FireType:'minecraft:'}"
+                },
+                {
+                    "type": "apoli:nbt",
+                    "nbt": "{FireType:'minecraft:default'}"
+                }
+            ]
+        },
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "prometheus"
+        }
+    },
+    "soul": {
+        "type": "apoli:particle",
+        "particle": "minecraft:soul_fire_flame",
+        "frequency": 4,
+        "condition": {
+            "type": "apoli:nbt",
+            "nbt": "{FireType:'minecraft:soul'}"
+        },
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "soul_fire_d"
+        }
+    },
+    "copper": {
+        "type": "apoli:particle",
+        "particle": "minecraft:copper_fire_flame",
+        "frequency": 4,
+        "condition": {
+            "type": "apoli:nbt",
+            "nbt": "{FireType:'minecraft:copper'}"
+        },
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "copper_fire"
+        }
+    },
+    "void": {
+        "type": "apoli:particle",
+        "particle": "voidfire:void_flame",
+        "frequency": 4,
+        "condition": {
+            "type": "apoli:nbt",
+            "nbt": "{FireType:'voidfire:void'}"
+        },
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "voidfire"
+        }
+    }
 }
