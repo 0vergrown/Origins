@@ -1,6 +1,41 @@
 {
-  "type": "apoli:particle",
-  "particle": "minecraft:flame",
-  "frequency": 4,
-  "hidden": true
+    "type": "apoli:multiple",
+    "hidden": true,
+    "base": {
+        "type": "apoli:particle",
+        "particle": "minecraft:flame",
+        "frequency": 4,
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "soul_fire_d",
+            "inverted": true
+        }
+    },
+    "default": {
+        "type": "apoli:particle",
+        "particle": "minecraft:flame",
+        "frequency": 4,
+        "condition": {
+            "type": "apoli:nbt",
+            "nbt": "{FireType:'minecraft:soul'}",
+            "inverted": true
+        },
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "soul_fire_d"
+        }
+    },
+    "soul": {
+        "type": "apoli:particle",
+        "particle": "minecraft:soul_fire_flame",
+        "frequency": 4,
+        "condition": {
+            "type": "apoli:nbt",
+            "nbt": "{FireType:'minecraft:soul'}"
+        },
+        "load_condition": {
+            "type": "apoli:mod_loaded",
+            "mod": "soul_fire_d"
+        }
+    }
 }
