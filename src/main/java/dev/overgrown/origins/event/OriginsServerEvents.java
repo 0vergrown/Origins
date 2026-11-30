@@ -5,13 +5,17 @@ import dev.overgrown.origins.command.OriginCommands;
 import dev.overgrown.origins.component.PlayerOriginsAttachment;
 import dev.overgrown.origins.component.PlayerOriginsImpl;
 import dev.overgrown.origins.network.OriginsServerNetwork;
+import dev.overgrown.origins.origin.MobOrigins;
 import dev.overgrown.origins.origin.OriginLayer;
 import dev.overgrown.origins.origin.OriginManager;
 import dev.overgrown.origins.origin.OriginRandomizer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -101,6 +105,14 @@ public final class OriginsServerEvents {
                 OriginManager.checkAutoChoosingLayers(player, true);
                 OriginsServerNetwork.broadcastPlayerOrigins(server, player);
             }
+            MobOrigins.reapplyAll(server);
         });
+
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> MobOrigins.onLoad(entity));
+
+        EntityTrackingEvents.START_TRACKING.register(MobOrigins::onStartTracking);
+
+        ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, keepEquipment) ->
+            MobOrigins.onConverted(converted));
     }
 }
