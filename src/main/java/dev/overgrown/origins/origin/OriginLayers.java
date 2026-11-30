@@ -2,7 +2,7 @@ package dev.overgrown.origins.origin;
 
 import dev.overgrown.origins.OriginsWorldConfig;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,10 +57,10 @@ public final class OriginLayers {
         return cached;
     }
 
-    public static List<OriginLayer> enabledFor(Player player) {
+    public static List<OriginLayer> enabledFor(LivingEntity entity) {
         List<OriginLayer> out = new ArrayList<>();
         for (OriginLayer l : enabledOrdered()) {
-            if (!l.availableOrigins(player).isEmpty()) out.add(l);
+            if (!l.availableOrigins(entity).isEmpty()) out.add(l);
         }
         return out;
     }

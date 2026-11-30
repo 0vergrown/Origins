@@ -8,6 +8,7 @@ import dev.overgrown.apoli.command.ApoliPermissions;
 import dev.overgrown.origins.component.PlayerOriginsAttachment;
 import dev.overgrown.origins.component.PlayerOriginsImpl;
 import dev.overgrown.origins.network.OriginsServerNetwork;
+import dev.overgrown.origins.origin.MobOrigins;
 import dev.overgrown.origins.origin.Origin;
 import dev.overgrown.origins.origin.OriginCaps;
 import dev.overgrown.origins.origin.OriginClaims;
@@ -28,10 +29,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import dev.overgrown.origins.item.OrbOfOriginItem;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -60,18 +65,18 @@ public final class OriginCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("origin")
             .then(Commands.literal("set").requires(ApoliPermissions.require("origins.command.origin.set", 2))
-                .then(Commands.argument("targets", EntityArgument.players())
+                .then(Commands.argument("targets", EntityArgument.entities())
                     .then(Commands.argument("layer", ResourceLocationArgument.id()).suggests(LAYERS)
                         .then(Commands.argument("origin", ResourceLocationArgument.id()).suggests(ORIGINS)
                             .executes(OriginCommands::set)))))
             .then(Commands.literal("has")
-                .then(Commands.argument("targets", EntityArgument.players())
+                .then(Commands.argument("targets", EntityArgument.entities())
                     .then(Commands.argument("layer", ResourceLocationArgument.id()).suggests(LAYERS)
                         .then(Commands.argument("origin", ResourceLocationArgument.id()).suggests(ORIGINS)
                             .executes(OriginCommands::has)))))
             .then(Commands.literal("get")
                 .executes(OriginCommands::getAll)
-                .then(Commands.argument("target", EntityArgument.player())
+                .then(Commands.argument("target", EntityArgument.entity())
                     .then(Commands.argument("layer", ResourceLocationArgument.id()).suggests(LAYERS)
                         .executes(OriginCommands::getOne))))
             .then(Commands.literal("gui").requires(ApoliPermissions.require("origins.command.origin.gui", 2))
@@ -87,13 +92,13 @@ public final class OriginCommands {
                             ResourceLocationArgument.getId(ctx, "layer"), false)))))
             .then(Commands.literal("random").requires(ApoliPermissions.require("origins.command.origin.random", 2))
                 .executes(ctx -> random(ctx, List.of(ctx.getSource().getPlayerOrException()), null))
-                .then(Commands.argument("targets", EntityArgument.players())
-                    .executes(ctx -> random(ctx, EntityArgument.getPlayers(ctx, "targets"), null))
+                .then(Commands.argument("targets", EntityArgument.entities())
+                    .executes(ctx -> random(ctx, livingTargets(ctx), null))
                     .then(Commands.argument("layer", ResourceLocationArgument.id()).suggests(LAYERS)
-                        .executes(ctx -> random(ctx, EntityArgument.getPlayers(ctx, "targets"),
+                        .executes(ctx -> random(ctx, livingTargets(ctx),
                             ResourceLocationArgument.getId(ctx, "layer"))))))
             .then(Commands.literal("revoke").requires(ApoliPermissions.require("origins.command.origin.set", 2))
-                .then(Commands.argument("targets", EntityArgument.players())
+                .then(Commands.argument("targets", EntityArgument.entities())
                     .then(Commands.argument("layer", ResourceLocationArgument.id()).suggests(LAYERS)
                         .executes(ctx -> revoke(ctx, null))
                         .then(Commands.argument("origin", ResourceLocationArgument.id()).suggests(ORIGINS)
@@ -129,6 +134,22 @@ public final class OriginCommands {
                             ResourceLocationArgument.getId(ctx, "layer"),
                             ResourceLocationArgument.getId(ctx, "origin"))))))
             .then(StorageCommands.build()));
+    }
+
+    private static List<LivingEntity> livingTargets(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        List<LivingEntity> out = new ArrayList<>();
+        for (Entity entity : EntityArgument.getEntities(ctx, "targets")) {
+            if (entity instanceof LivingEntity living) out.add(living);
+        }
+        if (out.isEmpty()) throw EntityArgument.NO_ENTITIES_FOUND.create();
+        return out;
+    }
+
+    private static String noun(Collection<? extends LivingEntity> targets) {
+        for (LivingEntity target : targets) {
+            if (!(target instanceof Player)) return " target(s)";
+        }
+        return " player(s)";
     }
 
     private static int orb(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets,
@@ -247,7 +268,7 @@ public final class OriginCommands {
 
     private static int revoke(CommandContext<CommandSourceStack> ctx, ResourceLocation originId)
         throws CommandSyntaxException {
-        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        List<LivingEntity> targets = livingTargets(ctx);
         ResourceLocation layerId = ResourceLocationArgument.getId(ctx, "layer");
         OriginLayer layer = OriginLayers.get(layerId);
         if (layer == null) {
@@ -255,7 +276,13 @@ public final class OriginCommands {
             return 0;
         }
         int affected = 0;
-        for (ServerPlayer player : targets) {
+        for (LivingEntity target : targets) {
+            if (!(target instanceof ServerPlayer player)) {
+                PlayerOriginsImpl state = PlayerOriginsAttachment.get(target);
+                if (state == null || originId != null && !originId.equals(state.getOrigin(layerId))) continue;
+                if (MobOrigins.remove(target, layerId)) affected++;
+                continue;
+            }
             boolean changed;
             if (originId == null) {
                 OriginManager.removeOrigin(player, layerId);
@@ -278,12 +305,12 @@ public final class OriginCommands {
         int changed = affected;
         ctx.getSource().sendSuccess(() -> Component.literal("Revoked "
             + (originId == null ? "everything on " + layerId : originId + " from " + layerId)
-            + " for " + changed + " player(s)"), true);
+            + " for " + changed + noun(targets)), true);
         return changed;
     }
 
     private static int set(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        List<LivingEntity> targets = livingTargets(ctx);
         ResourceLocation layerId = ResourceLocationArgument.getId(ctx, "layer");
         ResourceLocation originId = ResourceLocationArgument.getId(ctx, "origin");
         OriginLayer layer = OriginLayers.get(layerId);
@@ -301,8 +328,16 @@ public final class OriginCommands {
             return 0;
         }
         boolean clearing = OriginRegistry.EMPTY_ID.equals(originId);
+        if (layer.swappable() && targets.stream().anyMatch(target -> !(target instanceof Player))) {
+            ctx.getSource().sendFailure(Component.literal("Layer " + layerId
+                + " is swappable, so only players can have its origins."));
+        }
         int applied = 0;
-        for (ServerPlayer player : targets) {
+        for (LivingEntity target : targets) {
+            if (!(target instanceof ServerPlayer player)) {
+                if (clearing ? MobOrigins.remove(target, layerId) : MobOrigins.set(target, layerId, originId)) applied++;
+                continue;
+            }
             if (clearing) {
                 OriginManager.removeOrigin(player, layerId);
                 OriginsServerNetwork.broadcastPlayerOrigins(player.getServer(), player);
@@ -331,26 +366,26 @@ public final class OriginCommands {
         int changed = applied;
         if (clearing) {
             ctx.getSource().sendSuccess(() -> Component.literal("Cleared " + layerId
-                + " for " + changed + " player(s); its conditions decide it again"), true);
+                + " for " + changed + noun(targets) + "; its conditions decide it again"), true);
         } else {
             ctx.getSource().sendSuccess(() -> Component.literal("Set ").append(origin.name())
-                .append(" for " + changed + " player(s) on " + layerId), true);
+                .append(" for " + changed + noun(targets) + " on " + layerId), true);
         }
         return changed;
     }
 
     private static int has(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        List<LivingEntity> targets = livingTargets(ctx);
         ResourceLocation layerId = ResourceLocationArgument.getId(ctx, "layer");
         ResourceLocation originId = ResourceLocationArgument.getId(ctx, "origin");
         int count = 0;
-        for (ServerPlayer player : targets) {
-            PlayerOriginsImpl state = PlayerOriginsAttachment.get(player);
+        for (LivingEntity target : targets) {
+            PlayerOriginsImpl state = PlayerOriginsAttachment.get(target);
             if (state != null && originId.equals(state.getOrigin(layerId))) count++;
         }
         int matched = count;
         ctx.getSource().sendSuccess(() -> Component.literal(matched + "/" + targets.size()
-            + " player(s) have " + originId + " on " + layerId), false);
+            + noun(targets) + " have " + originId + " on " + layerId), false);
         return count;
     }
 
@@ -372,13 +407,13 @@ public final class OriginCommands {
     }
 
     private static int getOne(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+        Entity target = EntityArgument.getEntity(ctx, "target");
         ResourceLocation layerId = ResourceLocationArgument.getId(ctx, "layer");
-        PlayerOriginsImpl state = PlayerOriginsAttachment.get(target);
+        PlayerOriginsImpl state = target instanceof LivingEntity living ? PlayerOriginsAttachment.get(living) : null;
         ResourceLocation originId = state == null ? OriginRegistry.EMPTY_ID : state.getOrigin(layerId);
         Origin origin = OriginRegistry.get(originId);
         Component name = origin != null ? origin.name() : Component.literal(String.valueOf(originId));
-        ctx.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " — " + layerId + ": ")
+        ctx.getSource().sendSuccess(() -> Component.literal(target.getName().getString() + " — " + layerId + ": ")
             .append(name), false);
         return 1;
     }
@@ -417,23 +452,28 @@ public final class OriginCommands {
         return opened;
     }
 
-    private static int random(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets,
+    private static int random(CommandContext<CommandSourceStack> ctx, Collection<? extends LivingEntity> targets,
                               ResourceLocation layerId) {
         int rolled = 0;
-        for (ServerPlayer player : targets) {
+        for (LivingEntity target : targets) {
             List<OriginLayer> layers = layerId != null
                 ? (OriginLayers.get(layerId) == null ? List.of() : List.of(OriginLayers.get(layerId)))
-                : OriginLayers.enabledFor(player);
+                : OriginLayers.enabledFor(target);
             for (OriginLayer layer : layers) {
                 if (layer.swappable()) continue;
-                ResourceLocation pick = OriginRandomizer.roll(player, layer);
-                if (pick != null) {
+                ResourceLocation pick = OriginRandomizer.roll(target, layer);
+                if (pick == null) continue;
+                if (target instanceof ServerPlayer player) {
                     OriginManager.chooseOrigin(player, layer.id(), pick, false);
                     OriginsServerNetwork.sendOriginRoll(player, layer, pick);
                     rolled++;
+                } else if (MobOrigins.set(target, layer.id(), pick)) {
+                    rolled++;
                 }
             }
-            OriginsServerNetwork.broadcastPlayerOrigins(player.getServer(), player);
+            if (target instanceof ServerPlayer player) {
+                OriginsServerNetwork.broadcastPlayerOrigins(player.getServer(), player);
+            }
         }
         int finalRolled = rolled;
         ctx.getSource().sendSuccess(() -> Component.literal("Randomised " + finalRolled + " origin(s)"), true);

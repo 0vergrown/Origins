@@ -12,7 +12,7 @@ import dev.overgrown.origins.origin.OriginView;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -52,10 +52,11 @@ public final class ImpactCondition implements ConditionType<EntityCtx, ImpactCon
     }
 
     public static double impactOf(@Nullable Entity entity, Optional<ResourceLocation> layer, Aggregate aggregate) {
-        if (!(entity instanceof Player player)) return -1.0;
-        if (layer.isPresent()) return OriginView.impactOn(player, layer.get());
+        LivingEntity holder = OriginView.holderOf(entity);
+        if (holder == null) return -1.0;
+        if (layer.isPresent()) return OriginView.impactOn(holder, layer.get());
 
-        Map<ResourceLocation, ResourceLocation> chosen = OriginView.chosen(player);
+        Map<ResourceLocation, ResourceLocation> chosen = OriginView.chosen(holder);
         if (chosen.isEmpty()) return 0.0;
 
         int count = 0;
@@ -63,7 +64,7 @@ public final class ImpactCondition implements ConditionType<EntityCtx, ImpactCon
         int max = 0;
         int min = Integer.MAX_VALUE;
         for (ResourceLocation layerId : chosen.keySet()) {
-            ResourceLocation active = OriginView.activeOn(player, layerId);
+            ResourceLocation active = OriginView.activeOn(holder, layerId);
             if (active == null) continue;
             Origin origin = OriginRegistry.get(active);
             if (origin == null) continue;
