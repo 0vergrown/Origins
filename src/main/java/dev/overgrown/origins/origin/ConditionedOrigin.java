@@ -8,7 +8,7 @@ import dev.overgrown.apoli.condition.EntityCondition;
 import dev.overgrown.apoli.condition.context.EntityCtx;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -33,9 +33,9 @@ public record ConditionedOrigin(@Nullable EntityCondition condition, List<Resour
             : Either.right(co)
     );
 
-    public boolean test(Player player) {
+    public boolean test(LivingEntity entity) {
         if (condition == null) return true;
-        return condition.test(new EntityCtx(player, player.level()));
+        return condition.test(new EntityCtx(entity, entity.level()));
     }
 
     public void write(FriendlyByteBuf buf) {

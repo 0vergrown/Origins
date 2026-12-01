@@ -6,7 +6,7 @@ import dev.overgrown.origins.component.PlayerOriginsAttachment;
 import dev.overgrown.origins.component.PlayerOriginsImpl;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -53,8 +53,8 @@ public final class OriginPowerSources {
         @Override
         public Predicate<Entity> predicate(ResourceLocation value) {
             return entity -> {
-                if (!(entity instanceof Player player)) return false;
-                PlayerOriginsImpl state = PlayerOriginsAttachment.get(player);
+                if (!(entity instanceof LivingEntity living)) return false;
+                PlayerOriginsImpl state = PlayerOriginsAttachment.get(living);
                 if (state == null) return false;
                 return state.snapshot().containsValue(value);
             };
@@ -72,8 +72,8 @@ public final class OriginPowerSources {
         @Override
         public Predicate<Entity> predicate(ResourceLocation value) {
             return entity -> {
-                if (!(entity instanceof Player player)) return false;
-                PlayerOriginsImpl state = PlayerOriginsAttachment.get(player);
+                if (!(entity instanceof LivingEntity living)) return false;
+                PlayerOriginsImpl state = PlayerOriginsAttachment.get(living);
                 return state != null && state.hasOrigin(value);
             };
         }

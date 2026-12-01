@@ -15,6 +15,7 @@ import dev.overgrown.origins.origin.OriginRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -47,7 +48,7 @@ public final class OriginsServerNetwork {
             dev.overgrown.origins.badge.BadgeManager.collectForSend(player.server)));
     }
 
-    public static void sendPlayerOriginsTo(ServerPlayer recipient, ServerPlayer subject) {
+    public static void sendPlayerOriginsTo(ServerPlayer recipient, LivingEntity subject) {
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(subject);
         PacketDistributor.sendToPlayer(recipient, new SyncPlayerOriginsS2C(subject.getUUID(), state.snapshot()));
     }
@@ -94,6 +95,11 @@ public final class OriginsServerNetwork {
     public static void broadcastPlayerOrigins(MinecraftServer server, ServerPlayer subject) {
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(subject);
         PacketDistributor.sendToAllPlayers(new SyncPlayerOriginsS2C(subject.getUUID(), state.snapshot()));
+    }
+
+    public static void broadcastMobOrigins(LivingEntity mob) {
+        PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(mob);
+        PacketDistributor.sendToPlayersTrackingEntity(mob, new SyncPlayerOriginsS2C(mob.getUUID(), state.snapshot()));
     }
 
     public static void openChooseScreen(ServerPlayer player, OriginLayer layer, boolean fromOrb) {

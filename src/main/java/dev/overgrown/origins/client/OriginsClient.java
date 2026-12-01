@@ -9,6 +9,7 @@ import dev.overgrown.origins.item.OriginsItems;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,6 +18,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = Origins.MOD_ID, value = Dist.CLIENT)
@@ -69,6 +71,13 @@ public final class OriginsClient {
         public static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             OriginRollQueue.clear();
             dev.overgrown.origins.origin.OriginCaps.clear();
+        }
+
+        @SubscribeEvent
+        public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+            if (event.getLevel().isClientSide() && !(event.getEntity() instanceof Player)) {
+                OriginsClientState.forget(event.getEntity().getUUID());
+            }
         }
 
         @SubscribeEvent
