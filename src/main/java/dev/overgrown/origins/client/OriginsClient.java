@@ -7,12 +7,14 @@ import dev.overgrown.origins.client.tooltip.CraftingRecipeClientTooltip;
 import dev.overgrown.origins.item.OriginsItems;
 import dev.overgrown.origins.network.OriginsClientNetwork;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
@@ -52,6 +54,10 @@ public final class OriginsClient implements ClientModInitializer {
             GLFW.GLFW_KEY_V,
             "category." + Origins.MOD_ID);
         KeyBindingHelper.registerKeyBinding(swapOriginKeybind);
+
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (!(entity instanceof Player)) OriginsClientState.forget(entity.getUUID());
+        });
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             while (viewCurrentOriginKeybind.consumeClick()) {
