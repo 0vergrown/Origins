@@ -18,10 +18,12 @@ import dev.overgrown.origins.origin.OriginLayers;
 import dev.overgrown.origins.origin.OriginManager;
 import dev.overgrown.origins.origin.OriginRegistry;
 import dev.overgrown.origins.origin.SwapManager;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +101,7 @@ public final class OriginsServerNetwork {
             dev.overgrown.origins.badge.BadgeManager.collectForSend(player.server)));
     }
 
-    public static void sendPlayerOriginsTo(ServerPlayer recipient, ServerPlayer subject) {
+    public static void sendPlayerOriginsTo(ServerPlayer recipient, LivingEntity subject) {
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(subject);
         ServerPlayNetworking.send(recipient, new SyncPlayerOriginsS2C(subject.getUUID(), state.snapshot()));
     }
@@ -108,6 +110,10 @@ public final class OriginsServerNetwork {
         for (ServerPlayer recipient : server.getPlayerList().getPlayers()) {
             sendPlayerOriginsTo(recipient, subject);
         }
+    }
+
+    public static void broadcastMobOrigins(LivingEntity mob) {
+        for (ServerPlayer recipient : PlayerLookup.tracking(mob)) sendPlayerOriginsTo(recipient, mob);
     }
 
     public static void openChooseScreen(ServerPlayer player, OriginLayer layer, boolean fromOrb) {

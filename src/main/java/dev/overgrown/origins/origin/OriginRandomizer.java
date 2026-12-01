@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.Nullable;
@@ -22,18 +23,18 @@ public final class OriginRandomizer {
 
     private OriginRandomizer() {}
 
-    public static @Nullable ResourceLocation roll(Player player, OriginLayer layer) {
-        return roll(player, layer, null);
+    public static @Nullable ResourceLocation roll(LivingEntity entity, OriginLayer layer) {
+        return roll(entity, layer, null);
     }
 
-    public static @Nullable ResourceLocation roll(Player player, OriginLayer layer, @Nullable ResourceLocation avoid) {
+    public static @Nullable ResourceLocation roll(LivingEntity entity, OriginLayer layer, @Nullable ResourceLocation avoid) {
         LinkedHashSet<ResourceLocation> eligible = new LinkedHashSet<>();
-        for (ResourceLocation id : layer.availableOrigins(player)) {
+        for (ResourceLocation id : layer.availableOrigins(entity)) {
             if (layer.excludedFromRandom().contains(id)) continue;
             Origin origin = OriginRegistry.get(id);
             if (origin == null) continue;
             if (!origin.choosable() && !layer.randomAllowsUnchoosable()) continue;
-            if (!OriginManager.availableTo(player, layer.id(), id)) continue;
+            if (entity instanceof Player player && !OriginManager.availableTo(player, layer.id(), id)) continue;
             eligible.add(id);
         }
         if (eligible.isEmpty()) return null;
