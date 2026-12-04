@@ -1,0 +1,71 @@
+{
+
+    "type": "apoli:multiple",
+    "prevent_eating": {
+        "type": "apoli:prevent_item_use",
+        "item_condition": {
+            "type": "apoli:and",
+            "conditions": [
+                {
+                    "type": "apoli:food"
+                },
+                {
+                    "type": "apoli:ingredient",
+                    "ingredient": {
+                        "tag": "origins:meat"
+                    }
+                },
+                {
+                    "type": "apoli:ingredient",
+                    "ingredient": {
+                        "tag": "origins:ignore_diet"
+                    },
+                    "inverted": true
+                }
+            ]
+        }
+    },
+    "inedible_tooltip": {
+        "type": "apoli:tooltip",
+        "item_condition": {
+            "type": "apoli:and",
+            "conditions": [
+                {
+                    "type": "apoli:food"
+                },
+                {
+                    "type": "apoli:ingredient",
+                    "ingredient": {
+                        "tag": "origins:meat"
+                    }
+                },
+                {
+                    "type": "apoli:ingredient",
+                    "ingredient": {
+                        "tag": "origins:ignore_diet"
+                    },
+                    "inverted": true
+                }
+            ]
+        },
+        "text": {
+            "translate": "origins.tooltip.inedible",
+            "color": "gray",
+            "extra": [
+                {
+                    "text": " (",
+                    "color": "gray"
+                },
+                {
+                    "translate": "power.origins.avian/vegetarian.name",
+                    "color": "red"
+                },
+                {
+                    "text": ")",
+                    "color": "gray"
+                }
+            ]
+        },
+        "position": "below_name"
+    }
+}
