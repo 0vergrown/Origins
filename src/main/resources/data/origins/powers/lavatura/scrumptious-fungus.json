@@ -1,0 +1,51 @@
+{
+	"type": "apoli:multiple",
+	"edible-fungus": {
+		"type": "apoli:edible_item",
+		"item_condition": {
+			"type": "apoli:ingredient",
+			"ingredient": {
+				"item": "minecraft:warped_fungus"
+			}
+		},
+		"food_component": {
+			"hunger": 5,
+			"saturation": 2.5,
+			"effect": {
+				"effect": "minecraft:speed",
+				"duration": 300
+			}
+		}
+	},
+	"fungus-on-a-stick": {
+		"type": "apoli:entity_glow",
+		"bientity_condition": {
+			"type": "apoli:target_condition",
+			"condition": {
+				"type": "apoli:any_of",
+				"conditions": [
+					{
+						"type": "apoli:equipped_item",
+						"equipment_slot": "mainhand",
+						"item_condition": {
+							"type": "apoli:ingredient",
+							"ingredient": {
+								"item": "minecraft:warped_fungus_on_a_stick"
+							}
+						}
+					},
+					{
+						"type": "apoli:equipped_item",
+						"equipment_slot": "offhand",
+						"item_condition": {
+							"type": "apoli:ingredient",
+							"ingredient": {
+								"item": "minecraft:warped_fungus_on_a_stick"
+							}
+						}
+					}
+				]
+			}
+		}
+	}
+}

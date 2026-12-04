@@ -1,0 +1,50 @@
+{
+    "name": "NAME",
+    "description": "DESCRIPTION",
+    "type": "apoli:multiple",
+    "damage-immune": {
+        "type": "apoli:invulnerability",
+        "damage_condition": {
+            "type": "apoli:in_tag",
+            "tag": "origins:lavatura/lavaturas-gift-damage-tag"
+        }
+    },
+    "duration-refresh": {
+        "type": "apoli:action_over_time",
+        "interval": 1,
+        "entity_action": {
+            "type": "apoli:apply_effect",
+            "effect": {
+                "effect": "origins:lavaturas-gift-effect",
+                "duration": 200
+            }
+        },
+        "condition": {
+        "type": "apoli:riding_recursive",
+            "comparison": ">=",
+            "compare_to": 1,
+            "bientity_condition": {
+                "type": "apoli:target_condition",
+                "condition": {
+                    "type": "origins:origin",
+                    "origin": "origins:lavatura"
+                }
+            }
+        }
+    },
+    "stop-rider-from-stealing": {
+        "type": "apoli:prevent_item_pickup",
+        "condition": {
+            "type": "apoli:riding_recursive",
+            "comparison": ">=",
+            "compare_to": 1,
+            "bientity_condition": {
+                "type": "apoli:target_condition",
+                "condition": {
+                    "type": "origins:origin",
+                    "origin": "origins:lavatura"
+                }
+            }
+        }
+    }
+}

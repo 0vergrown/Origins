@@ -1,0 +1,9 @@
+{
+    "type": "beneficial",
+    "r": 0.35,
+    "g": 0.11,
+    "b": 0.1,
+    "powers": [
+        "origins:lavatura/lavaturas-gift-power"
+    ]
+}

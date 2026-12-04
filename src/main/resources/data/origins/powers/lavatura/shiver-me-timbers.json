@@ -1,0 +1,16 @@
+{"name": "NAME",
+	"description": "DESCRIPTION",
+	"hidden": true,
+	"type": "apoli:shaking",
+	"condition": {
+		"inverted": true,
+		"type": "apoli:in_block_anywhere",
+		"block_condition": {
+			"type": "apoli:fluid",
+			"fluid_condition": {
+				"type": "apoli:in_tag",
+				"tag": "minecraft:lava"
+			}
+		}
+	}
+}

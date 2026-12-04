@@ -1,0 +1,68 @@
+{
+ 
+    "type": "apoli:multiple",
+    "dupe-lava": {
+        "type": "apoli:action_on_block_break",
+        "only_when_harvested": true,
+        "condition": {
+            "inverted": true,
+            "type": "apoli:sneaking"
+        },
+        "block_action": {
+            "type": "apoli:set_block",
+            "block": "minecraft:lava"
+        },
+        "block_condition": {
+            "type": "apoli:all_of",
+            "conditions": [
+                {
+                    "type": "apoli:block",
+                    "block": "minecraft:magma_block"
+                },
+                {
+                    "type": "apoli:adjacent",
+                    "comparison": ">",
+                    "compare_to": 0,
+                    "adjacent_condition": {
+                        "type": "apoli:fluid",
+                        "fluid_condition": {
+                            "type": "apoli:in_tag",
+                            "tag": "minecraft:lava"
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "disable-magma-block-loot": {
+        "type": "apoli:replace_loot_table",
+        "replace": {
+            "minecraft:blocks/magma_block": "origins:lavatura/disable-magma-block-loot"
+        },
+        "condition": {
+            "inverted": true,
+            "type": "apoli:sneaking"
+        },
+        "block_condition": {
+            "type": "apoli:all_of",
+            "conditions": [
+                {
+                    "type": "apoli:block",
+                    "block": "minecraft:magma_block"
+                },
+                {
+                    "type": "apoli:adjacent",
+                    "comparison": ">",
+                    "compare_to": 0,
+                    "adjacent_condition": {
+                        "type": "apoli:fluid",
+                        "fluid_condition": {
+                            "type": "apoli:in_tag",
+                            "tag": "minecraft:lava"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

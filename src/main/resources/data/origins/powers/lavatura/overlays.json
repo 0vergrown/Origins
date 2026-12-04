@@ -1,0 +1,88 @@
+{
+	"name": "NAME",
+	"description": "DESCRIPTION",
+	"hidden": true,
+	"type": "apoli:overlay",
+	"overlays": [
+		{
+			"hidden": true,
+			"type": "apoli:overlay",
+			"texture": "origins:textures/gui/sprites/toggles/vekhi/lava_walking.png",
+			"gui_scale_lock": 0,
+			"anchor": "bottom_center",
+			"visible_in_third_person": true,
+			"x": 102,
+			"y": -1,
+			"width": 20,
+			"height": 20,
+			"condition": {
+				"type": "apoli:power_active",
+				"power": "*:lavatura/hot-walker_boolean"
+			}
+		},
+		{
+			"type": "apoli:overlay",
+			"texture": "origins:textures/gui/sprites/toggles/crispystarz/hort.png",
+			"gui_scale_lock": 0,
+			"anchor": "bottom_center",
+			"visible_in_third_person": true,
+			"x": 102,
+			"y": -1,
+			"width": 20,
+			"height": 20,
+			"condition": {
+				"type": "apoli:all_of",
+				"conditions": [
+					{
+						"type": "apoli:passenger"
+					},
+					{
+						"inverted": true,
+						"type": "apoli:power_active",
+						"power": "*:lavatura/hot-walker_boolean"
+					}
+				]
+			}
+		},
+		{
+			"type": "apoli:overlay",
+			"texture": "origins:textures/gui/sprites/toggles/crispystarz/hort.png",
+			"gui_scale_lock": 0,
+			"anchor": "bottom_center",
+			"visible_in_third_person": true,
+			"x": 102,
+			"y": -22,
+			"width": 20,
+			"height": 20,
+			"condition": {
+				"type": "apoli:all_of",
+				"conditions": [
+					{
+						"type": "apoli:passenger"
+					},
+					{
+						"type": "apoli:power_active",
+						"power": "*:lavatura/hot-walker_boolean"
+					}
+				]
+			}
+		},
+		{
+			"type": "apoli:overlay",
+			"texture": "origins:textures/gui/sprites/toggles/crispystarz/hort.png",
+			"gui_scale_lock": 0,
+			"anchor": "center",
+			"visible_in_third_person": false,
+			"x": 7,
+			"y": 7,
+			"width": 12,
+			"height": 12,
+			"condition": {
+				"type": "apoli:resource",
+				"resource": "*:lavatura/vectura/for-origin_can-pick-up-condition-boolean",
+				"comparison": "==",
+				"compare_to": 1
+			}
+		}
+	]
+}
