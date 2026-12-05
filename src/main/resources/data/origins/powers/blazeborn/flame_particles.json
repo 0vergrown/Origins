@@ -1,28 +1,18 @@
 {
     "type": "apoli:multiple",
     "hidden": true,
-    "base": {
-        "type": "apoli:particle",
-        "particle": "minecraft:flame",
-        "frequency": 4,
-        "load_condition": {
-            "type": "apoli:mod_loaded",
-            "mod": "soul_fire_d",
-            "inverted": true
-        }
-    },
     "default": {
         "type": "apoli:particle",
         "particle": "minecraft:flame",
         "frequency": 4,
         "condition": {
-            "type": "apoli:nbt",
-            "nbt": "{FireType:'minecraft:soul'}",
+            "type": "apoli:fire_type",
+            "fire_type": [
+                "minecraft:soul",
+                "minecraft:copper",
+                "voidfire:void"
+            ],
             "inverted": true
-        },
-        "load_condition": {
-            "type": "apoli:mod_loaded",
-            "mod": "soul_fire_d"
         }
     },
     "soul": {
@@ -30,12 +20,8 @@
         "particle": "minecraft:soul_fire_flame",
         "frequency": 4,
         "condition": {
-            "type": "apoli:nbt",
-            "nbt": "{FireType:'minecraft:soul'}"
-        },
-        "load_condition": {
-            "type": "apoli:mod_loaded",
-            "mod": "soul_fire_d"
+            "type": "apoli:fire_type",
+            "fire_type": "minecraft:soul"
         }
     }
 }

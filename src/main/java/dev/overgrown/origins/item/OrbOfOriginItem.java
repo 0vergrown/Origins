@@ -62,8 +62,7 @@ public final class OrbOfOriginItem extends Item {
             PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
             OriginLayer first = OriginManager.promptLayer(player, state);
             if (first != null) {
-                state.setSelectingOrigin(true);
-                OriginsServerNetwork.openChooseScreen(player, first, true);
+                OriginManager.openChoice(player, state, first, true);
             }
             OriginsServerNetwork.broadcastPlayerOrigins(player.getServer(), player);
             consume(player, stack);
@@ -80,8 +79,7 @@ public final class OrbOfOriginItem extends Item {
         } else {
             OriginManager.removeOrigin(player, layerId);
             PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
-            state.setSelectingOrigin(true);
-            OriginsServerNetwork.openChooseScreen(player, layer, true);
+            OriginManager.openChoice(player, state, layer, true);
             OriginsServerNetwork.broadcastPlayerOrigins(player.getServer(), player);
         }
         consume(player, stack);

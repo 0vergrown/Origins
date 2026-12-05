@@ -55,37 +55,38 @@ public final class BadgeManager {
     public static Map<ResourceLocation, List<Badge>> collectForSend(MinecraftServer server) {
         RecipeManager recipes = server.getRecipeManager();
         RegistryAccess registries = server.registryAccess();
+        CraftingModifiers modifiers = CraftingModifiers.of(server);
 
         Map<ResourceLocation, List<Badge>> out = new LinkedHashMap<>();
         for (Map.Entry<ResourceLocation, Power> entry : ApoliPowers.view().entrySet()) {
             ResourceLocation id = entry.getKey();
-            List<Badge> badges = badgesFor(id, entry.getValue(), recipes, registries);
+            List<Badge> badges = badgesFor(id, entry.getValue(), recipes, registries, modifiers);
             if (!badges.isEmpty()) out.put(id, badges);
         }
         return out;
     }
 
     private static List<Badge> badgesFor(ResourceLocation id, Power power, RecipeManager recipes,
-                                         RegistryAccess registries) {
+                                         RegistryAccess registries, CraftingModifiers modifiers) {
         List<Badge> explicit = BY_POWER.get(id);
         if (explicit != null && !explicit.isEmpty()) {
-            return resolve(id, explicit, recipes, registries);
+            return resolve(id, explicit, recipes, registries, modifiers);
         }
 
         if (power.type() instanceof MultiplePower && power.config() instanceof MultiplePower.Cfg cfg) {
             List<Badge> merged = new LinkedList<>();
             for (ResourceLocation subId : cfg.subPowerIds()) {
                 Power sub = ApoliPowers.get(subId);
-                if (sub != null) merged.addAll(badgesFor(subId, sub, recipes, registries));
+                if (sub != null) merged.addAll(badgesFor(subId, sub, recipes, registries, modifiers));
             }
             return merged;
         }
 
-        return autoBadges(id, power, recipes, registries);
+        return autoBadges(id, power, recipes, registries, modifiers);
     }
 
     private static List<Badge> resolve(ResourceLocation powerId, List<Badge> badges, RecipeManager recipes,
-                                       RegistryAccess registries) {
+                                       RegistryAccess registries, CraftingModifiers modifiers) {
         List<Badge> out = new LinkedList<>();
         for (Badge badge : badges) {
             if (!(badge instanceof CraftingRecipeBadge crafting)) {
@@ -97,13 +98,13 @@ public final class BadgeManager {
                 crafting.recipe().flatMap(source -> source.left()).ifPresent(recipeId -> warnOnce("crafting_recipe badge on power "
                     + powerId + " shows no grid: " + recipeId + " is not a loaded crafting recipe"));
             }
-            out.add(resolved);
+            out.add(modifiers.apply(powerId, resolved));
         }
         return out;
     }
 
     private static List<Badge> autoBadges(ResourceLocation id, Power power, RecipeManager recipes,
-                                          RegistryAccess registries) {
+                                          RegistryAccess registries, CraftingModifiers modifiers) {
         Object cfg = power.config();
         if (power.type() instanceof TogglePower && cfg instanceof TogglePower.Config toggle) {
             return List.of(new KeybindBadge(TOGGLE_SPRITE, "origins.gui.badge.toggle", toggle.key().key(), List.of()));
@@ -114,7 +115,7 @@ public final class BadgeManager {
         }
         if (power.type() instanceof RecipePower && cfg instanceof RecipePower.Config recipeCfg) {
             CraftingRecipeBadge badge = recipeAutoBadge(recipeCfg, registries);
-            if (badge != null) return List.of(badge);
+            if (badge != null) return List.of(modifiers.apply(id, badge));
         }
         return List.of();
     }
