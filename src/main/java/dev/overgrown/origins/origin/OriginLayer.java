@@ -9,7 +9,7 @@ import dev.overgrown.origins.Origins;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -203,10 +203,10 @@ public record OriginLayer(
         return swap.enabled();
     }
 
-    public List<ResourceLocation> availableOrigins(Player player) {
+    public List<ResourceLocation> availableOrigins(LivingEntity entity) {
         List<ResourceLocation> out = new ArrayList<>();
         for (ConditionedOrigin co : conditionedOrigins) {
-            if (co.test(player)) out.addAll(co.origins());
+            if (co.test(entity)) out.addAll(co.origins());
         }
         return out;
     }

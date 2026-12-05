@@ -3,12 +3,14 @@ package dev.overgrown.origins.client;
 import dev.overgrown.apoli.client.ApoliKeyMappings;
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.badge.CraftingRecipeTooltipData;
-import dev.overgrown.origins.client.screen.ViewOriginScreen;
+import dev.overgrown.origins.client.screen.OriginScreens;
+import dev.overgrown.origins.client.screen.RefreshableScreen;
 import dev.overgrown.origins.client.tooltip.CraftingRecipeClientTooltip;
 import dev.overgrown.origins.item.OriginsItems;
 import dev.overgrown.origins.network.OriginsClientNetwork;
 import dev.overgrown.origins.network.payload.SwapCycleC2S;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -17,6 +19,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
@@ -57,10 +60,14 @@ public final class OriginsClient implements ClientModInitializer {
             "category." + Origins.MOD_ID);
         KeyBindingHelper.registerKeyBinding(swapOriginKeybind);
 
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+            if (!(entity instanceof Player)) OriginsClientState.forget(entity.getUUID());
+        });
+
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             while (viewCurrentOriginKeybind.consumeClick()) {
-                if (!(Minecraft.getInstance().screen instanceof ViewOriginScreen)) {
-                    Minecraft.getInstance().setScreen(new ViewOriginScreen());
+                if (!(Minecraft.getInstance().screen instanceof RefreshableScreen)) {
+                    OriginScreens.openView();
                 }
             }
             if (client.player != null && ApoliKeyMappings.consumePress(swapOriginKeybind, false)

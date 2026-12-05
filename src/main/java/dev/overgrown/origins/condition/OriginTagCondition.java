@@ -11,7 +11,7 @@ import dev.overgrown.origins.origin.OriginRegistry;
 import dev.overgrown.origins.origin.OriginSelection;
 import dev.overgrown.origins.origin.OriginView;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +39,8 @@ public final class OriginTagCondition implements ConditionType<EntityCtx, Origin
 
     @Override
     public boolean test(Cfg cfg, EntityCtx ctx) {
-        if (!(ctx.entity() instanceof Player player)) return false;
+        LivingEntity holder = OriginView.holderOf(ctx.entity());
+        if (holder == null) return false;
         OriginSelection mode = cfg.selection;
         boolean wantsMain = mode == OriginSelection.MAIN || mode == OriginSelection.ALL;
         boolean wantsActive = mode == OriginSelection.ACTIVE || mode == OriginSelection.ALL;
@@ -47,14 +48,14 @@ public final class OriginTagCondition implements ConditionType<EntityCtx, Origin
 
         if (cfg.layer.isPresent()) {
             ResourceLocation layer = cfg.layer.get();
-            if (wantsMain && matches(cfg, OriginView.chosen(player).get(layer))) return true;
-            if (wantsActive && matches(cfg, OriginView.activeOn(player, layer))) return true;
-            return wantsPool && matchesAny(cfg, OriginView.pool(player));
+            if (wantsMain && matches(cfg, OriginView.chosen(holder).get(layer))) return true;
+            if (wantsActive && matches(cfg, OriginView.activeOn(holder, layer))) return true;
+            return wantsPool && matchesAny(cfg, OriginView.pool(holder));
         }
-        if (wantsMain && matchesAny(cfg, OriginView.chosen(player).values())) return true;
-        if (wantsActive && (matchesAny(cfg, OriginView.swaps(player).values())
-            || matchesAny(cfg, OriginView.chosen(player).values()))) return true;
-        return wantsPool && matchesAny(cfg, OriginView.pool(player));
+        if (wantsMain && matchesAny(cfg, OriginView.chosen(holder).values())) return true;
+        if (wantsActive && (matchesAny(cfg, OriginView.swaps(holder).values())
+            || matchesAny(cfg, OriginView.chosen(holder).values()))) return true;
+        return wantsPool && matchesAny(cfg, OriginView.pool(holder));
     }
 
     private static boolean matchesAny(Cfg cfg, Iterable<ResourceLocation> ids) {
