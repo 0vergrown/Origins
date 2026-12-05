@@ -3,7 +3,8 @@ package dev.overgrown.origins.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.badge.CraftingRecipeTooltipData;
-import dev.overgrown.origins.client.screen.ViewOriginScreen;
+import dev.overgrown.origins.client.screen.OriginScreens;
+import dev.overgrown.origins.client.screen.RefreshableScreen;
 import dev.overgrown.origins.client.tooltip.CraftingRecipeClientTooltip;
 import dev.overgrown.origins.item.OriginsItems;
 import net.minecraft.client.KeyMapping;
@@ -96,8 +97,8 @@ public final class OriginsClient {
             if (viewCurrentOriginKeybind == null) return;
             while (viewCurrentOriginKeybind.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
-                if (!(mc.screen instanceof ViewOriginScreen)) {
-                    mc.setScreen(new ViewOriginScreen());
+                if (!(mc.screen instanceof RefreshableScreen)) {
+                    OriginScreens.openView();
                 }
             }
         }

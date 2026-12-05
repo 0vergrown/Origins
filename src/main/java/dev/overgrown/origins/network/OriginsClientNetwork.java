@@ -1,8 +1,8 @@
 package dev.overgrown.origins.network;
 
 import dev.overgrown.origins.client.OriginsClientState;
-import dev.overgrown.origins.client.screen.ChooseOriginScreen;
-import dev.overgrown.origins.client.screen.WaitForNextLayerScreen;
+import dev.overgrown.origins.client.screen.OriginScreens;
+import dev.overgrown.origins.client.screen.OriginSelection;
 import dev.overgrown.origins.network.payload.ChooseOriginC2S;
 import dev.overgrown.origins.network.payload.CloseChooseScreenS2C;
 import dev.overgrown.origins.client.BadgeClientState;
@@ -38,10 +38,8 @@ public final class OriginsClientNetwork {
         OriginsClientState.setPool(payload.subject(), payload.pool());
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         if (client.player == null || !client.player.getUUID().equals(payload.subject())) return;
-        if (client.screen instanceof dev.overgrown.origins.client.screen.ViewOriginScreen view) {
-            view.refresh();
-        } else if (client.screen instanceof dev.overgrown.origins.client.screen.SwapOriginScreen swap) {
-            swap.refresh();
+        if (client.screen instanceof dev.overgrown.origins.client.screen.RefreshableScreen screen) {
+            screen.refresh();
         }
     }
 
@@ -49,10 +47,8 @@ public final class OriginsClientNetwork {
         OriginsClientState.setAvailable(payload.subject(), payload.available());
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         if (client.player == null || !client.player.getUUID().equals(payload.subject())) return;
-        if (client.screen instanceof dev.overgrown.origins.client.screen.ViewOriginScreen view) {
-            view.refresh();
-        } else if (client.screen instanceof dev.overgrown.origins.client.screen.SwapOriginScreen swap) {
-            swap.refresh();
+        if (client.screen instanceof dev.overgrown.origins.client.screen.RefreshableScreen screen) {
+            screen.refresh();
         }
     }
 
@@ -68,12 +64,11 @@ public final class OriginsClientNetwork {
     public static void handleOpenChooseScreen(OpenChooseScreenS2C payload) {
         OriginLayer layer = OriginLayers.get(payload.layerId());
         if (layer == null) return;
-        Minecraft.getInstance().setScreen(new ChooseOriginScreen(layer, payload.fromOrb()));
+        OriginScreens.openChoose(OriginSelection.of(layer, payload.fromOrb()));
     }
 
     public static void handleCloseChooseScreen(CloseChooseScreenS2C payload) {
-        if (Minecraft.getInstance().screen instanceof ChooseOriginScreen
-            || Minecraft.getInstance().screen instanceof WaitForNextLayerScreen) {
+        if (OriginScreens.isChoosing(Minecraft.getInstance().screen)) {
             Minecraft.getInstance().setScreen(null);
         }
     }
