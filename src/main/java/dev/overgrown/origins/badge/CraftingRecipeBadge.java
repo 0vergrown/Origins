@@ -72,6 +72,10 @@ public record CraftingRecipeBadge(
         return new CraftingRecipeBadge(spriteId, recipe, inputs, output, width, prefix, suffix, fallback);
     }
 
+    public CraftingRecipeBadge withOutput(ItemStack output) {
+        return new CraftingRecipeBadge(spriteId, recipe, inputs, output, width, prefix, suffix, fallback);
+    }
+
     public CraftingRecipeBadge resolve(net.minecraft.world.item.crafting.RecipeManager recipeManager,
                                        HolderLookup.Provider registries) {
         if (!output.isEmpty() || recipe.isEmpty()) return this;

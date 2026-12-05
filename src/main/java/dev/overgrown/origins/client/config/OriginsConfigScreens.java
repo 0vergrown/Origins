@@ -12,6 +12,7 @@ public final class OriginsConfigScreens {
     private OriginsConfigScreens() {}
 
     public static void register(ModContainer container) {
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+            (mod, parent) -> new ConfigurationScreen(mod, parent, OriginsConfigSection::new));
     }
 }

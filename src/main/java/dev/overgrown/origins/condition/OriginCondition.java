@@ -12,7 +12,7 @@ import dev.overgrown.origins.component.PlayerOriginsImpl;
 import dev.overgrown.origins.origin.OriginPattern;
 import dev.overgrown.origins.origin.OriginView;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
 import java.util.Map;
@@ -54,7 +54,8 @@ public final class OriginCondition implements ConditionType<EntityCtx, OriginCon
 
     @Override
     public boolean test(Cfg cfg, EntityCtx ctx) {
-        if (!(ctx.entity() instanceof Player player)) return false;
+        LivingEntity holder = OriginView.holderOf(ctx.entity());
+        if (holder == null) return false;
         dev.overgrown.origins.origin.OriginSelection mode = cfg.selection;
         boolean wantsMain = mode == dev.overgrown.origins.origin.OriginSelection.MAIN
             || mode == dev.overgrown.origins.origin.OriginSelection.ALL;
@@ -65,30 +66,30 @@ public final class OriginCondition implements ConditionType<EntityCtx, OriginCon
 
         if (cfg.layer.isPresent()) {
             ResourceLocation layer = cfg.layer.get();
-            if (wantsMain && cfg.matches(OriginView.chosen(player).get(layer))) return true;
-            if (wantsActive && cfg.matches(OriginView.activeOn(player, layer))) return true;
+            if (wantsMain && cfg.matches(OriginView.chosen(holder).get(layer))) return true;
+            if (wantsActive && cfg.matches(OriginView.activeOn(holder, layer))) return true;
             if (wantsPool) {
-                for (ResourceLocation id : OriginView.pool(player)) {
+                for (ResourceLocation id : OriginView.pool(holder)) {
                     if (cfg.matches(id)) return true;
                 }
             }
             return false;
         }
         if (wantsMain) {
-            for (ResourceLocation held : OriginView.chosen(player).values()) {
+            for (ResourceLocation held : OriginView.chosen(holder).values()) {
                 if (cfg.matches(held)) return true;
             }
         }
         if (wantsActive) {
-            for (ResourceLocation held : OriginView.swaps(player).values()) {
+            for (ResourceLocation held : OriginView.swaps(holder).values()) {
                 if (cfg.matches(held)) return true;
             }
-            for (ResourceLocation held : OriginView.chosen(player).values()) {
+            for (ResourceLocation held : OriginView.chosen(holder).values()) {
                 if (cfg.matches(held)) return true;
             }
         }
         if (wantsPool) {
-            for (ResourceLocation id : OriginView.pool(player)) {
+            for (ResourceLocation id : OriginView.pool(holder)) {
                 if (cfg.matches(id)) return true;
             }
         }

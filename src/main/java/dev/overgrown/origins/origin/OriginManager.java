@@ -19,6 +19,7 @@ import dev.overgrown.origins.network.OriginsServerNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +38,7 @@ public final class OriginManager {
 
     private static final String LAYER_SOURCE_PREFIX = "layer/";
 
-    private static ResourceLocation sourceFor(ResourceLocation layerId) {
+    static ResourceLocation sourceFor(ResourceLocation layerId) {
         return ResourceLocation.fromNamespaceAndPath(layerId.getNamespace(), LAYER_SOURCE_PREFIX + layerId.getPath());
     }
 
@@ -253,12 +254,7 @@ public final class OriginManager {
             }
             Origin origin = OriginRegistry.get(entry.getValue());
             if (origin == null) continue;
-            applyOriginPowers(player, layer, origin);
-            if (container != null) {
-                for (ResourceLocation powerId : origin.powers()) {
-                    if (ApoliPowers.get(powerId) == null) container.removeAllFromSource(powerId);
-                }
-            }
+            refreshOriginPowers(player, layer, origin);
         }
         SwapManager.reconcileAll(player);
         reconcileLayers(player);
@@ -294,6 +290,16 @@ public final class OriginManager {
             chose = true;
         }
         return chose;
+    }
+
+    public static boolean openChoice(ServerPlayer player, PlayerOriginsImpl state, OriginLayer layer, boolean fromOrb) {
+        if (dev.overgrown.apoli.compat.FakePlayers.isBot(player)) {
+            state.setSelectingOrigin(false);
+            return false;
+        }
+        state.setSelectingOrigin(true);
+        OriginsServerNetwork.openChooseScreen(player, layer, fromOrb);
+        return true;
     }
 
     public static void finishAutomaticChoice(ServerPlayer player) {
@@ -439,8 +445,17 @@ public final class OriginManager {
             player.getName().getString(), MAX_RECONCILE_PASSES);
     }
 
-    private static void applyOriginPowers(Player player, OriginLayer layer, Origin origin) {
-        PowerContainer container = PowerContainerAttachment.getOrCreate(player);
+    static void refreshOriginPowers(LivingEntity entity, OriginLayer layer, Origin origin) {
+        applyOriginPowers(entity, layer, origin);
+        PowerContainer container = PowerContainerAttachment.getOrCreate(entity);
+        if (container == null) return;
+        for (ResourceLocation powerId : origin.powers()) {
+            if (ApoliPowers.get(powerId) == null) container.removeAllFromSource(powerId);
+        }
+    }
+
+    static void applyOriginPowers(LivingEntity entity, OriginLayer layer, Origin origin) {
+        PowerContainer container = PowerContainerAttachment.getOrCreate(entity);
         if (container == null) return;
         ResourceLocation source = sourceFor(layer.id());
         Set<ResourceLocation> desired = new HashSet<>(origin.powers());

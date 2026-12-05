@@ -3,12 +3,14 @@ package dev.overgrown.origins.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.badge.CraftingRecipeTooltipData;
-import dev.overgrown.origins.client.screen.ViewOriginScreen;
+import dev.overgrown.origins.client.screen.OriginScreens;
+import dev.overgrown.origins.client.screen.RefreshableScreen;
 import dev.overgrown.origins.client.tooltip.CraftingRecipeClientTooltip;
 import dev.overgrown.origins.item.OriginsItems;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,6 +19,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = Origins.MOD_ID, value = Dist.CLIENT)
@@ -72,6 +75,13 @@ public final class OriginsClient {
         }
 
         @SubscribeEvent
+        public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+            if (event.getLevel().isClientSide() && !(event.getEntity() instanceof Player)) {
+                OriginsClientState.forget(event.getEntity().getUUID());
+            }
+        }
+
+        @SubscribeEvent
         public static void onClientTickPre(ClientTickEvent.Pre event) {
             if (swapOriginKeybind == null || Minecraft.getInstance().player == null) return;
             if (dev.overgrown.apoli.client.ApoliKeyMappings.consumePress(swapOriginKeybind, false)) {
@@ -87,8 +97,8 @@ public final class OriginsClient {
             if (viewCurrentOriginKeybind == null) return;
             while (viewCurrentOriginKeybind.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
-                if (!(mc.screen instanceof ViewOriginScreen)) {
-                    mc.setScreen(new ViewOriginScreen());
+                if (!(mc.screen instanceof RefreshableScreen)) {
+                    OriginScreens.openView();
                 }
             }
         }

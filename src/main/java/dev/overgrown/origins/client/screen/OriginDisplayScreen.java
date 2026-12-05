@@ -77,6 +77,14 @@ public abstract class OriginDisplayScreen extends Screen {
         return layer;
     }
 
+    protected OriginGuiTextures textures() {
+        return tex;
+    }
+
+    protected boolean isShowingRandom() {
+        return isOriginRandom;
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -119,7 +127,7 @@ public abstract class OriginDisplayScreen extends Screen {
         RenderSystem.enableDepthTest();
     }
 
-    private void renderOriginWindow(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderOriginWindow(GuiGraphics graphics, int mouseX, int mouseY) {
         blitWindowBackground(graphics);
         if (origin != null) {
             renderOriginContent(graphics, mouseX, mouseY);
@@ -137,20 +145,20 @@ public abstract class OriginDisplayScreen extends Screen {
         RenderSystem.disableBlend();
     }
 
-    static void beginBlit() {
+    protected static void beginBlit() {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderOriginHeader(GuiGraphics graphics) {
+    protected void renderOriginHeader(GuiGraphics graphics) {
         beginBlit();
         graphics.blit(tex.namePlate(), guiLeft + 10, guiTop + 10, 0.0F, 0.0F, 150, 26, 150, 26);
-        dev.overgrown.apoli.client.IconRenderer.render(graphics, origin.icon(), guiLeft + 15, guiTop + 15);
+        dev.overgrown.apoli.client.IconRenderer.render(graphics, origin.icon(), guiLeft + 10 + tex.iconX(), guiTop + 10 + tex.iconY());
         drawScrollingName(graphics, origin.name(), guiLeft + 39, guiLeft + 124, guiTop + 19, 0xFFFFFF, origin.nameScrollSpeed());
     }
 
-    private void drawScrollingName(GuiGraphics graphics, Component text, int minX, int maxX, int y, int color, float speedMultiplier) {
+    protected void drawScrollingName(GuiGraphics graphics, Component text, int minX, int maxX, int y, int color, float speedMultiplier) {
         int boxWidth = maxX - minX;
         int textWidth = font.width(text);
         if (textWidth <= boxWidth) {
@@ -170,7 +178,7 @@ public abstract class OriginDisplayScreen extends Screen {
         graphics.disableScissor();
     }
 
-    private void renderImpactDots(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderImpactDots(GuiGraphics graphics, int mouseX, int mouseY) {
         Impact impact = origin.impact();
         int level = impact.level();
         ResourceLocation sprite = tex.impact(level);
@@ -186,7 +194,7 @@ public abstract class OriginDisplayScreen extends Screen {
         }
     }
 
-    private void renderOriginContent(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderOriginContent(GuiGraphics graphics, int mouseX, int mouseY) {
         int x = guiLeft + 18;
         int textWidth = windowWidth - 48;
         int y = guiTop + 50;
