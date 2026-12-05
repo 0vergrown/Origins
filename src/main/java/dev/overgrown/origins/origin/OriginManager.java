@@ -292,6 +292,16 @@ public final class OriginManager {
         return chose;
     }
 
+    public static boolean openChoice(ServerPlayer player, PlayerOriginsImpl state, OriginLayer layer, boolean fromOrb) {
+        if (dev.overgrown.apoli.compat.FakePlayers.isBot(player)) {
+            state.setSelectingOrigin(false);
+            return false;
+        }
+        state.setSelectingOrigin(true);
+        OriginsServerNetwork.openChooseScreen(player, layer, fromOrb);
+        return true;
+    }
+
     public static void finishAutomaticChoice(ServerPlayer player) {
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
         if (!hasChosenAllLayers(player, state)) return;

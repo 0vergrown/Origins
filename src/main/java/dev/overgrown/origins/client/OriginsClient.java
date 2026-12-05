@@ -2,7 +2,8 @@ package dev.overgrown.origins.client;
 
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.badge.CraftingRecipeTooltipData;
-import dev.overgrown.origins.client.screen.ViewOriginScreen;
+import dev.overgrown.origins.client.screen.OriginScreens;
+import dev.overgrown.origins.client.screen.RefreshableScreen;
 import dev.overgrown.origins.client.tooltip.CraftingRecipeClientTooltip;
 import dev.overgrown.origins.item.OriginsItems;
 import dev.overgrown.origins.network.OriginsClientNetwork;
@@ -61,8 +62,8 @@ public final class OriginsClient implements ClientModInitializer {
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             while (viewCurrentOriginKeybind.consumeClick()) {
-                if (!(Minecraft.getInstance().screen instanceof ViewOriginScreen)) {
-                    Minecraft.getInstance().setScreen(new ViewOriginScreen());
+                if (!(Minecraft.getInstance().screen instanceof RefreshableScreen)) {
+                    OriginScreens.openView();
                 }
             }
             if (client.player != null

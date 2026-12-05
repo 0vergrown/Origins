@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
-public final class SwapOriginScreen extends OriginDisplayScreen {
+public final class SwapOriginScreen extends OriginDisplayScreen implements RefreshableScreen {
 
     private static final int COLUMNS = 4;
     private static final int CELL = 26;
@@ -44,6 +44,7 @@ public final class SwapOriginScreen extends OriginDisplayScreen {
         this.targetLayerId = targetLayerId;
     }
 
+    @Override
     public void refresh() {
         rebuild();
         repositionCells();

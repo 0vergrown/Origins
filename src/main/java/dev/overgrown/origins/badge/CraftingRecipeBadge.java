@@ -73,6 +73,10 @@ public record CraftingRecipeBadge(
         return new CraftingRecipeBadge(spriteId, recipe, inputs, output, width, prefix, suffix, fallback);
     }
 
+    public CraftingRecipeBadge withOutput(ItemStack output) {
+        return new CraftingRecipeBadge(spriteId, recipe, inputs, output, width, prefix, suffix, fallback);
+    }
+
     public CraftingRecipeBadge resolve(RecipeManager recipeManager, RegistryAccess registries) {
         if (!output.isEmpty() || recipe.isEmpty()) return this;
         Optional<? extends Recipe<?>> resolved = recipe.get().map(recipeManager::byKey, CraftingRecipeBadge::parseInline);

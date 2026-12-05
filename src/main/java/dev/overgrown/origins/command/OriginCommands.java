@@ -425,7 +425,12 @@ public final class OriginCommands {
             return 0;
         }
         int opened = 0;
+        int bots = 0;
         for (ServerPlayer player : targets) {
+            if (dev.overgrown.apoli.compat.FakePlayers.isBot(player)) {
+                bots++;
+                continue;
+            }
             if (reset) OriginManager.clearAllLayers(player);
             PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
             OriginLayer layer = layerId != null
@@ -442,9 +447,12 @@ public final class OriginCommands {
             opened++;
         }
         if (opened == 0) {
-            ctx.getSource().sendFailure(Component.literal(reset
-                ? "No origin layer with choosable origins is enabled for those players."
-                : "Those players have already chosen an origin on every layer."));
+            String why = bots == targets.size()
+                ? "Fake players such as Carpet bots have no screen to open. Use /origin set to give them origins."
+                : reset
+                    ? "No origin layer with choosable origins is enabled for those players."
+                    : "Those players have already chosen an origin on every layer.";
+            ctx.getSource().sendFailure(Component.literal(why));
             return 0;
         }
         int finalOpened = opened;

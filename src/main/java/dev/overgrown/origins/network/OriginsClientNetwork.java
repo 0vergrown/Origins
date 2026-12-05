@@ -1,8 +1,8 @@
 package dev.overgrown.origins.network;
 
 import dev.overgrown.origins.client.OriginsClientState;
-import dev.overgrown.origins.client.screen.ChooseOriginScreen;
-import dev.overgrown.origins.client.screen.WaitForNextLayerScreen;
+import dev.overgrown.origins.client.screen.OriginScreens;
+import dev.overgrown.origins.client.screen.OriginSelection;
 import dev.overgrown.origins.origin.Origin;
 import dev.overgrown.origins.origin.OriginLayer;
 import dev.overgrown.origins.origin.OriginLayers;
@@ -110,10 +110,8 @@ public final class OriginsClientNetwork {
                 OriginsClientState.setSwaps(subject, swaps);
                 OriginsClientState.setPool(subject, pool);
                 if (client.player == null || !client.player.getUUID().equals(subject)) return;
-                if (client.screen instanceof dev.overgrown.origins.client.screen.ViewOriginScreen view) {
-                    view.refresh();
-                } else if (client.screen instanceof dev.overgrown.origins.client.screen.SwapOriginScreen swap) {
-                    swap.refresh();
+                if (client.screen instanceof dev.overgrown.origins.client.screen.RefreshableScreen screen) {
+                    screen.refresh();
                 }
             });
         });
@@ -132,10 +130,8 @@ public final class OriginsClientNetwork {
             client.execute(() -> {
                 OriginsClientState.setAvailable(subject, available);
                 if (client.player == null || !client.player.getUUID().equals(subject)) return;
-                if (client.screen instanceof dev.overgrown.origins.client.screen.ViewOriginScreen view) {
-                    view.refresh();
-                } else if (client.screen instanceof dev.overgrown.origins.client.screen.SwapOriginScreen swap) {
-                    swap.refresh();
+                if (client.screen instanceof dev.overgrown.origins.client.screen.RefreshableScreen screen) {
+                    screen.refresh();
                 }
             });
         });
@@ -152,7 +148,7 @@ public final class OriginsClientNetwork {
             client.execute(() -> {
                 OriginLayer layer = OriginLayers.get(layerId);
                 if (layer == null) return;
-                Minecraft.getInstance().setScreen(new ChooseOriginScreen(layer, fromOrb));
+                OriginScreens.openChoose(OriginSelection.of(layer, fromOrb));
             });
         });
 
@@ -173,8 +169,7 @@ public final class OriginsClientNetwork {
 
         ClientPlayNetworking.registerGlobalReceiver(OriginsPackets.CLOSE_CHOOSE_SCREEN, (client, handler, buf, sender) -> {
             client.execute(() -> {
-                if (Minecraft.getInstance().screen instanceof ChooseOriginScreen
-                    || Minecraft.getInstance().screen instanceof WaitForNextLayerScreen) {
+                if (OriginScreens.isChoosing(Minecraft.getInstance().screen)) {
                     Minecraft.getInstance().setScreen(null);
                 }
             });
