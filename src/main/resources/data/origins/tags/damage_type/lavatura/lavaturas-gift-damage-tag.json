@@ -1,0 +1,7 @@
+{
+  "values": [
+    "#minecraft:is_fire",
+    "#minecraft:is_fall",
+    "minecraft:in_wall"
+  ]
+}
