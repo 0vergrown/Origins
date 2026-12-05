@@ -53,10 +53,8 @@ public final class OriginsServerEvents {
                 "[Origins] {} joined — persisted origins={}, firstJoinDone={}",
                 player.getName().getString(), state.snapshot(), state.firstJoinDone());
             OriginLayer pending = OriginManager.firstUnchosenLayer(player, state);
-            if (pending != null) {
-                state.setSelectingOrigin(true);
-                OriginsServerNetwork.openChooseScreen(player, pending, false);
-            } else if (autoChose) {
+            boolean prompted = pending != null && OriginManager.openChoice(player, state, pending, false);
+            if (!prompted && autoChose) {
                 OriginManager.finishAutomaticChoice(player);
             }
         });

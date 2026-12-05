@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 
 @Environment(EnvType.CLIENT)
-public final class WaitForNextLayerScreen extends Screen {
+public final class WaitForNextLayerScreen extends Screen implements ChoosingScreen {
 
     private final ArrayList<OriginLayer> layerList;
     private final int currentLayerIndex;

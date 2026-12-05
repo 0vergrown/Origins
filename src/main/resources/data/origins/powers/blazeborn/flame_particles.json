@@ -1,36 +1,18 @@
 {
     "type": "apoli:multiple",
     "hidden": true,
-    "base": {
-        "type": "apoli:particle",
-        "particle": "minecraft:flame",
-        "frequency": 4,
-        "load_condition": {
-            "type": "apoli:mod_loaded",
-            "mod": "prometheus",
-            "inverted": true
-        }
-    },
     "default": {
         "type": "apoli:particle",
         "particle": "minecraft:flame",
         "frequency": 4,
         "condition": {
-            "type": "apoli:any_of",
-            "conditions": [
-                {
-                    "type": "apoli:nbt",
-                    "nbt": "{FireType:'minecraft:'}"
-                },
-                {
-                    "type": "apoli:nbt",
-                    "nbt": "{FireType:'minecraft:default'}"
-                }
-            ]
-        },
-        "load_condition": {
-            "type": "apoli:mod_loaded",
-            "mod": "prometheus"
+            "type": "apoli:fire_type",
+            "fire_type": [
+                "minecraft:soul",
+                "minecraft:copper",
+                "voidfire:void"
+            ],
+            "inverted": true
         }
     },
     "soul": {
@@ -38,12 +20,8 @@
         "particle": "minecraft:soul_fire_flame",
         "frequency": 4,
         "condition": {
-            "type": "apoli:nbt",
-            "nbt": "{FireType:'minecraft:soul'}"
-        },
-        "load_condition": {
-            "type": "apoli:mod_loaded",
-            "mod": "soul_fire_d"
+            "type": "apoli:fire_type",
+            "fire_type": "minecraft:soul"
         }
     },
     "copper": {
@@ -51,8 +29,8 @@
         "particle": "minecraft:copper_fire_flame",
         "frequency": 4,
         "condition": {
-            "type": "apoli:nbt",
-            "nbt": "{FireType:'minecraft:copper'}"
+            "type": "apoli:fire_type",
+            "fire_type": "minecraft:copper"
         },
         "load_condition": {
             "type": "apoli:mod_loaded",

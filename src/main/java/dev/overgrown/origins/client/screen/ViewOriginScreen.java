@@ -22,7 +22,7 @@ import java.util.Comparator;
 import java.util.Map;
 
 @Environment(EnvType.CLIENT)
-public final class ViewOriginScreen extends OriginDisplayScreen {
+public class ViewOriginScreen extends OriginDisplayScreen implements RefreshableScreen {
 
     private final ArrayList<Tuple<OriginLayer, Origin>> originLayers;
     private int currentLayer = 0;
@@ -65,6 +65,7 @@ public final class ViewOriginScreen extends OriginDisplayScreen {
         }
     }
 
+    @Override
     public void refresh() {
         rebuild();
         refreshChooseButton();
@@ -81,9 +82,7 @@ public final class ViewOriginScreen extends OriginDisplayScreen {
         super.init();
         if (!originLayers.isEmpty()) {
             chooseOriginButton = addRenderableWidget(Button.builder(Component.translatable("origins.gui.choose"), b -> {
-                ArrayList<OriginLayer> list = new ArrayList<>();
-                list.add(originLayers.get(currentLayer).getA());
-                Minecraft.getInstance().setScreen(new ChooseOriginScreen(list, 0, false, false));
+                OriginScreens.openChoose(OriginSelection.of(originLayers.get(currentLayer).getA(), false));
             }).bounds(guiLeft + windowWidth / 2 - 50, guiTop + windowHeight - 40, 100, 20).build());
 
             refreshChooseButton();
