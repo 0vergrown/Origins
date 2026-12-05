@@ -1,0 +1,113 @@
+{
+
+    "type": "apoli:multiple",
+    "damage": {
+        "type": "apoli:action_over_time",
+        "entity_action": {
+            "type": "apoli:and",
+            "actions": [
+                {
+                    "type": "apoli:change_resource",
+                    "resource": "*:*_water_prot_level",
+                    "operation": "set",
+                    "change": "min(enchantment[origins:water_protection, armor, sum], 8) * 6 + 20"
+                },
+                {
+                    "type": "apoli:trigger_cooldown",
+                    "power": "*:*_interval"
+                },
+                {
+                    "type": "apoli:damage",
+                    "amount": 2,
+                    "damage_type": "origins:hurt_by_water"
+                }
+            ]
+        },
+        "interval": 1,
+        "condition": {
+            "type": "apoli:all_of",
+            "conditions": [
+                {
+                    "type": "apoli:resource",
+                    "resource": "*:*_interval",
+                    "comparison": "==",
+                    "compare_to": 0
+                },
+                {
+                    "inverted": true,
+                    "type": "apoli:status_effect",
+                    "effect": "minecraft:conduit_power"
+                },
+                {
+                    "type": "apoli:any_of",
+                    "conditions": [
+                        {
+                            "type": "apoli:fluid_height",
+                            "fluid": "minecraft:water",
+                            "comparison": ">",
+                            "compare_to": 0
+                        },
+                        {
+                            "type": "apoli:in_rain"
+                        }
+                    ]
+                },
+                {
+                    "inverted": true,
+                    "type": "apoli:all_of",
+                    "conditions": [
+                        {
+                            "type": "apoli:mod_loaded",
+                            "mod": "create"
+                        },
+                        {
+                            "type": "apoli:equipped_item",
+                            "equipment_slot": "head",
+                            "item_condition": {
+                                "type": "apoli:ingredient",
+                                "ingredient": {
+                                    "tag": "apoli:create/diving_helmets"
+                                }
+                            }
+                        },
+                        {
+                            "type": "apoli:equipped_item",
+                            "equipment_slot": "chest",
+                            "item_condition": {
+                                "type": "apoli:ingredient",
+                                "ingredient": {
+                                    "tag": "apoli:create/backtanks"
+                                }
+                            }
+                        },
+                        {
+                            "type": "apoli:equipped_item",
+                            "equipment_slot": "feet",
+                            "item_condition": {
+                                "type": "apoli:ingredient",
+                                "ingredient": {
+                                    "tag": "apoli:create/diving_boots"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "interval": {
+        "type": "apoli:cooldown",
+        "cooldown": "*:*_water_prot_level",
+        "hud_render": {
+            "should_render": false
+        }
+    },
+    "water_prot_level": {
+        "type": "apoli:resource",
+        "enforce_limits": false,
+        "retain_value": true,
+        "hud_render": {
+            "should_render": false
+        }
+    }
+}

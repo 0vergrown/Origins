@@ -1,0 +1,47 @@
+{"type": "apoli:multiple",
+	"land-walking-speed": {
+		"type": "apoli:attribute",
+		"modifier": {
+			"attribute": "minecraft:generic.movement_speed",
+			"value": -0.2,
+			"operation": "multiply_base_multiplicative"
+		},
+		"condition": {
+			"inverted": true,
+			"type": "apoli:in_block_anywhere",
+			"block_condition": {
+				"type": "apoli:fluid",
+				"fluid_condition": {
+					"type": "apoli:in_tag",
+					"tag": "minecraft:lava"
+				}
+			}
+		}
+	},
+	"overworld-walking-speed": {
+		"type": "apoli:attribute",
+		"modifier": {
+			"attribute": "minecraft:generic.movement_speed",
+			"value": -0.1,
+			"operation": "multiply_base_multiplicative"
+		},
+		"condition": {
+			"type": "apoli:all_of",
+			"conditions": [
+				{
+					"inverted": true,
+					"type": "apoli:dimension",
+					"dimension": "minecraft:the_nether"
+				},
+				{
+					"type": "apoli:biome",
+					"condition": {
+						"type": "apoli:temperature",
+						"comparison": "<",
+						"compare_to": 2
+					}
+				}
+			]
+		}
+	}
+}
