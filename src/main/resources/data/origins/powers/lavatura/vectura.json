@@ -3,7 +3,7 @@
         {
             "type": "origins:keybind",
             "sprite": "origins:textures/gui/badge/isaacfanta/active.png",
-            "text": "origins.gui.badge.lavatura/vectura/for-origin",
+            "text": "origins.gui.badge.lavatura/vectura",
             "key": "key.origins.secondary_active"
         }
     ],
