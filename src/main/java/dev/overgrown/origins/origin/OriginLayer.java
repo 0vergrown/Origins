@@ -5,6 +5,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.overgrown.apoli.strings.StrFill;
+import dev.overgrown.apoli.strings.StringExpression;
 import dev.overgrown.origins.Origins;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -186,7 +188,7 @@ public record OriginLayer(
 
     public Component name() {
         String key = nameKey.isEmpty() ? "layer." + id.getNamespace() + "." + id.getPath() + ".name" : nameKey;
-        return Component.translatable(key);
+        return StringExpression.hasTemplate(key) ? StrFill.viewer(Component.literal(key)) : OriginStrings.shown(Component.translatable(key));
     }
 
     public Component chooseTitle() {
