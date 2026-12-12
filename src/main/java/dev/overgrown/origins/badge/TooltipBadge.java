@@ -3,6 +3,7 @@ package dev.overgrown.origins.badge;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.apoli.data.TextComponent;
+import dev.overgrown.origins.origin.OriginStrings;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.gui.Font;
@@ -42,7 +43,7 @@ public record TooltipBadge(ResourceLocation spriteId, Component text, List<Resou
     @Override
     public void renderTooltip(GuiGraphics graphics, Font font, int mouseX, int mouseY, int widthLimit,
                               ResourceLocation powerId, float time) {
-        List<FormattedCharSequence> lines = font.split(text, widthLimit);
+        List<FormattedCharSequence> lines = font.split(OriginStrings.shown(text), widthLimit);
         if (lines.isEmpty()) return;
         graphics.renderTooltip(font, lines, mouseX, mouseY);
     }

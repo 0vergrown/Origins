@@ -63,6 +63,11 @@ public final class OriginsClient {
                 OriginsClientState.getPool(uuid).get(layerId);
             return pool != null && pool.contains(originId);
         });
+        dev.overgrown.origins.origin.OriginStrings.setScreenOrigin(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            return mc.isSameThread() && mc.screen instanceof dev.overgrown.origins.client.screen.OriginDisplayScreen screen ? screen.getCurrentOrigin() : null;
+        });
+        dev.overgrown.origins.origin.OriginStrings.setClientOrigin((player, layerId) -> OriginsClientState.get(player.getUUID()).get(layerId));
     }
 
     public static final class GameBus {
