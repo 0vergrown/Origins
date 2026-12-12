@@ -139,11 +139,15 @@ public record Origin(
     }
 
     public Component name() {
+        return OriginStrings.shown(rawName());
+    }
+
+    Component rawName() {
         return nameText.orElseGet(() -> Component.translatable("origin." + id.getNamespace() + "." + id.getPath() + ".name"));
     }
 
     public Component description() {
-        return descriptionText.orElseGet(() -> Component.translatable("origin." + id.getNamespace() + "." + id.getPath() + ".description"));
+        return OriginStrings.shown(descriptionText.orElseGet(() -> Component.translatable("origin." + id.getNamespace() + "." + id.getPath() + ".description")));
     }
 
     public boolean choosable() {
