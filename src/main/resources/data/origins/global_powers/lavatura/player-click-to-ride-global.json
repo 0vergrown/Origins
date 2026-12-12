@@ -1,8 +1,0 @@
-{
-	"entity_types": [
-		"minecraft:player"
-	],
-	"powers": [
-		"origins:lavatura/vectura/global"
-	]
-}
