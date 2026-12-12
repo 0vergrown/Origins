@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.apoli.client.ApoliKeyMappings;
 import dev.overgrown.apoli.data.Key;
+import dev.overgrown.origins.origin.OriginStrings;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
@@ -52,7 +53,7 @@ public record KeybindBadge(ResourceLocation spriteId, String text, String keyId,
             : Component.translatable("origins.gui.badge.unbound");
         Component bracketed = Component.literal("[").append(keyName).append("]");
         Component line = Component.translatable(text, bracketed);
-        List<FormattedCharSequence> lines = font.split(line, widthLimit);
+        List<FormattedCharSequence> lines = font.split(OriginStrings.shown(line), widthLimit);
         if (lines.isEmpty()) return;
         graphics.renderTooltip(font, lines, mouseX, mouseY);
     }
