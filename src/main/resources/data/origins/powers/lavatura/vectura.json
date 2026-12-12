@@ -3,7 +3,7 @@
         {
             "type": "origins:keybind",
             "sprite": "origins:textures/gui/badge/isaacfanta/active.png",
-            "text": "origins.gui.badge.lavatura/vectura/for-origin",
+            "text": "origins.gui.badge.lavatura/vectura",
             "key": "key.origins.secondary_active"
         }
     ],
@@ -269,5 +269,97 @@
     "shake-head-trigger": {
         "type": "apoli:cooldown",
         "cooldown": 12
-    }
+    },
+   "other-player-mount": {
+          "type": "apoli:action_on_entity_use",
+    "target_used": true,
+    "bientity_condition": {
+        "type": "apoli:all_of",
+        "conditions": [
+            {
+                "type": "apoli:actor_condition",
+                "condition": {
+                    "inverted": true,
+                    "type": "apoli:sneaking"
+                }
+            },
+            {
+                "type": "apoli:target_condition",
+                "condition": {
+                    "type": "apoli:all_of",
+                    "conditions": [
+                        {
+                            "type": "origins:origin",
+                            "origin": "origins:lavatura"
+                        },
+                        {
+                            "type": "apoli:passenger",
+                            "comparison": "==",
+                            "compare_to": 0
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "bientity_action": {
+        "type": "apoli:if_else",
+        "condition": {
+            "type": "apoli:actor_condition",
+            "condition": {
+                "type": "apoli:equipped_item",
+                "equipment_slot": "mainhand",
+                "item_condition": {
+                    "type": "apoli:empty"
+                }
+            }
+        },
+        "if_action": {
+            "type": "apoli:and",
+            "actions": [
+                {
+                    "type": "apoli:actor_action",
+                    "action": {
+                        "type": "apoli:apply_effect",
+                        "effect": {
+                            "effect": "origins:lavaturas-gift-effect",
+                            "duration": 200
+                        }
+                    }
+                },
+                {
+                    "type": "apoli:mount"
+                },
+                {
+                    "type": "apoli:target_action",
+                    "action": {
+                        "type": "apoli:play_sound",
+                        "category": "players",
+                        "sound": "minecraft:entity.strider.saddle"
+                    }
+                }
+            ]
+        },
+        "else_action": {
+            "type": "apoli:target_action",
+            "action": {
+                "type": "apoli:and",
+                "actions": [
+                    {
+                        "type": "apoli:trigger_cooldown",
+                        "power": "origins:lavatura/vectura/for-origin_shake-head-trigger"
+                    },
+                    {
+                        "type": "apoli:play_sound",
+                        "category": "players",
+                        "sound": "minecraft:entity.strider.retreat"
+                    }
+                ]
+            }
+        }
+    },
+    "hands": [
+        "main_hand"
+    ]
+   }
 }
