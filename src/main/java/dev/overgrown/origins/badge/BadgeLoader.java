@@ -41,14 +41,14 @@ public final class BadgeLoader extends SimplePreparableReloadListener<BadgeLoade
             if (json == null) return;
             Dynamic<JsonElement> power = new Dynamic<>(JsonOps.INSTANCE, json);
             if (power.get("hidden").asBoolean(false)) return;
-            List<Dynamic<JsonElement>> entries = power.get(BADGES_DIR).asList(Function.identity());
-            if (entries.isEmpty()) return;
+            List<Dynamic<JsonElement>> entries = power.get(BADGES_DIR).asListOpt(Function.identity()).result().orElse(null);
+            if (entries == null) return;
             List<Badge> badges = new ArrayList<>(entries.size());
             for (int i = 0; i < entries.size(); i++) {
                 Badge badge = readBadge(entries.get(i), standalone, powerId, source, "$." + BADGES_DIR + "[" + i + "]");
                 if (badge != null) badges.add(badge);
             }
-            if (!badges.isEmpty()) byPower.put(powerId, badges);
+            byPower.put(powerId, badges);
         });
 
         return new Prepared(standalone, byPower);
