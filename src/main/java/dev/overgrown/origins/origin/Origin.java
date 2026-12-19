@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.apoli.data.IconData;
 import dev.overgrown.apoli.data.TextComponent;
+import dev.overgrown.apoli.strings.StrFill;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -139,7 +140,7 @@ public record Origin(
     }
 
     public Component name() {
-        return OriginStrings.shown(rawName());
+        return StrFill.viewer(rawName());
     }
 
     Component rawName() {
@@ -147,7 +148,7 @@ public record Origin(
     }
 
     public Component description() {
-        return OriginStrings.shown(descriptionText.orElseGet(() -> Component.translatable("origin." + id.getNamespace() + "." + id.getPath() + ".description")));
+        return StrFill.viewer(descriptionText.orElseGet(() -> Component.translatable("origin." + id.getNamespace() + "." + id.getPath() + ".description")));
     }
 
     public boolean choosable() {

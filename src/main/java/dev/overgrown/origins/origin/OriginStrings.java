@@ -3,12 +3,8 @@ package dev.overgrown.origins.origin;
 import dev.overgrown.apoli.strings.StrFill;
 import dev.overgrown.apoli.strings.StrFunctions;
 import dev.overgrown.apoli.strings.StrVars;
-import dev.overgrown.apoli.strings.StringExpression;
 import dev.overgrown.origins.component.PlayerOriginsAttachment;
 import dev.overgrown.origins.component.PlayerOriginsImpl;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -54,17 +50,6 @@ public final class OriginStrings {
                 depth[0]--;
             }
         });
-    }
-
-    public static Component shown(Component text) {
-        if (text.getContents() instanceof TranslatableContents key) {
-            String raw = Language.getInstance().getOrDefault(key.getKey(), key.getFallback() == null ? key.getKey() : key.getFallback());
-            if (StringExpression.hasTemplate(raw)) {
-                String filled = StrFill.viewer(Component.literal(raw)).getString();
-                return Component.translatableWithFallback(filled, filled, key.getArgs()).setStyle(text.getStyle());
-            }
-        }
-        return StrFill.viewer(text);
     }
 
     private static @Nullable ResourceLocation origin(@Nullable Entity entity, String layer) {
