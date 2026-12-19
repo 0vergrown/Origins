@@ -71,7 +71,7 @@ public final class BadgeManager {
     private static List<Badge> badgesFor(ResourceLocation id, Power power, RecipeManager recipes,
                                          HolderLookup.Provider registries, CraftingModifiers modifiers) {
         List<Badge> explicit = BY_POWER.get(id);
-        if (explicit != null && !explicit.isEmpty()) {
+        if (explicit != null) {
             return resolve(id, explicit, recipes, registries, modifiers);
         }
 
