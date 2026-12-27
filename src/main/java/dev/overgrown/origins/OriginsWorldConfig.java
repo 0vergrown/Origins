@@ -11,6 +11,7 @@ import dev.overgrown.origins.origin.OriginLayer;
 import dev.overgrown.origins.origin.OriginLayers;
 import dev.overgrown.origins.origin.OriginPowerEntry;
 import dev.overgrown.origins.origin.OriginRegistry;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.GsonHelper;
@@ -36,7 +37,7 @@ public final class OriginsWorldConfig {
             return RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled").xmap(value -> value.orElse(true), Optional::of)
                     .forGetter(Toggle::enabled),
-                Codec.unboundedMap(ResourceLocation.CODEC, Codec.BOOL).optionalFieldOf(entriesKey)
+                Codec.unboundedMap(RenamedOrigins.CODEC, Codec.BOOL).optionalFieldOf(entriesKey)
                     .xmap(value -> value.orElse(Map.of()), Optional::of).forGetter(Toggle::entries)
             ).apply(i, Toggle::new));
         }
@@ -50,7 +51,7 @@ public final class OriginsWorldConfig {
         static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(ResourceLocation.CODEC, Toggle.codec("origins"))
                 .optionalFieldOf("layers", Map.of()).forGetter(Data::layers),
-            Codec.unboundedMap(ResourceLocation.CODEC, Toggle.codec("powers"))
+            Codec.unboundedMap(RenamedOrigins.CODEC, Toggle.codec("powers"))
                 .optionalFieldOf("origins", Map.of()).forGetter(Data::origins)
         ).apply(i, Data::new));
     }

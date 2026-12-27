@@ -8,6 +8,7 @@ import dev.overgrown.apoli.action.EntityAction;
 import dev.overgrown.apoli.condition.context.BiEntityCtx;
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.origin.OriginManager;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
@@ -53,7 +54,7 @@ public final class TransferOriginAction implements ActionType<BiEntityCtx, Trans
             ResourceLocation.CODEC.optionalFieldOf("to_layer", Origins.id("origin")).forGetter(Cfg::toLayer),
             dev.overgrown.apoli.codec.LoggedOptionalField.of("actor_action", EntityAction.CODEC).forGetter(Cfg::actorAction),
             dev.overgrown.apoli.codec.LoggedOptionalField.of("target_action", EntityAction.CODEC).forGetter(Cfg::targetAction),
-            ResourceLocation.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
+            RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
             dev.overgrown.origins.origin.OriginSelection.CODEC.optionalFieldOf("selection").forGetter(Cfg::selection),
             Codec.BOOL.optionalFieldOf("random", false).forGetter(Cfg::random)
         ).apply(i, Cfg::new));

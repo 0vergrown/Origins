@@ -1,10 +1,10 @@
 {
-    "name": "Extra Slime",
-    "description": "When you take a nap, sometimes you can't control yourself and you get slime on the bed! Disgusting!",
     "badges": [
         {
             "type": "origins:tooltip",
-            "text": "You have a chance to drop a slimeball upon waking up!",
+            "text": {
+                "translate": "origins.gui.badge.slimekin/extra_slime"
+            },
             "sprite": "origins:textures/gui/badge/isaacfanta/info.png"
         }
     ],

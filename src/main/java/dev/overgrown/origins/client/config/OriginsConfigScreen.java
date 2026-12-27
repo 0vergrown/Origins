@@ -47,13 +47,13 @@ public class OriginsConfigScreen extends Screen {
 
         y += 24;
         this.addRenderableWidget(screenButton(x, y, "origins.config.selection_screen", OriginScreens.chooseScreens(),
-            OriginsConfig.selectionScreen(), OriginScreens::chooseName, OriginsConfig::setSelectionScreen));
+            OriginScreens.activeChoose(), OriginScreens::chooseName, OriginsConfig::setSelectionScreen));
 
         List<ResourceLocation> views = OriginScreens.viewScreens();
         if (views.size() > 1) {
             y += 24;
             this.addRenderableWidget(screenButton(x, y, "origins.config.view_screen", views,
-                OriginsConfig.viewScreen(), OriginScreens::viewName, OriginsConfig::setViewScreen));
+                OriginScreens.activeView(), OriginScreens::viewName, OriginsConfig::setViewScreen));
         }
 
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
@@ -62,13 +62,11 @@ public class OriginsConfigScreen extends Screen {
     }
 
     private static CycleButton<ResourceLocation> screenButton(int x, int y, String key, List<ResourceLocation> ids,
-                                                              String current, Function<ResourceLocation, Component> name,
+                                                              ResourceLocation current, Function<ResourceLocation, Component> name,
                                                               Consumer<String> save) {
-        ResourceLocation initial = ResourceLocation.tryParse(current);
-        if (initial == null || !ids.contains(initial)) initial = OriginScreens.CLASSIC;
         return CycleButton.builder(name)
             .withValues(ids)
-            .withInitialValue(initial)
+            .withInitialValue(current)
             .withTooltip(value -> Tooltip.create(Component.translatable(key + ".tooltip")))
             .create(x, y, WIDGET_WIDTH, 20, Component.translatable(key), (button, value) -> save.accept(value.toString()));
     }

@@ -1,6 +1,4 @@
 {
-    "name": "Hydrophilic",
-    "description": "You absorb water when you are in it, meaning when you are in a water block or rain you will be slower!",
     "type": "origins:multiple",
     "slowness": {
         "type": "origins:action_over_time",

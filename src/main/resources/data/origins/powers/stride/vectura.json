@@ -3,7 +3,7 @@
         {
             "type": "origins:keybind",
             "sprite": "origins:textures/gui/badge/isaacfanta/active.png",
-            "text": "origins.gui.badge.lavatura/vectura",
+            "text": "origins.gui.badge.stride/vectura",
             "key": "key.origins.secondary_active"
         }
     ],
@@ -70,7 +70,7 @@
                             "action": {
                                 "type": "apoli:apply_effect",
                                 "effect": {
-                                    "effect": "origins:lavaturas-gift-effect",
+                                    "effect": "origins:strides-gift-effect",
                                     "duration": 200
                                 }
                             }
@@ -96,7 +96,7 @@
             "action": {
                 "type": "apoli:apply_effect",
                 "effect": {
-                    "effect": "origins:lavaturas-gift-effect",
+                    "effect": "origins:strides-gift-effect",
                     "duration": 200
                 }
             }
@@ -106,64 +106,56 @@
         "type": "apoli:action_over_time",
         "interval": 1,
         "entity_action": {
-            "type": "apoli:and",
-            "actions": [
-                {
-                    "type": "apoli:modify_resource",
-                    "resource": "*:*_can-pick-up-condition-boolean",
-                    "modifier": {
-                        "operation": "set_total",
-                        "value": 0
-                    }
-                },
-                {
-                    "type": "apoli:raycast",
-                    "distance": 1.5,
-                    "fluid_handling": "none",
-                    "shape_type": "outline",
-                    "radius": 0.25,
-                    "bientity_condition": {
-                        "type": "apoli:all_of",
-                        "conditions": [
-                            {
-                                "type": "apoli:actor_condition",
-                                "condition": {
-                                    "type": "apoli:passenger",
-                                    "comparison": "==",
-                                    "compare_to": 0
-                                }
-                            },
-                            {
-                                "type": "apoli:target_condition",
-                                "condition": {
-                                    "type": "apoli:all_of",
-                                    "conditions": [
-                                        {
-                                            "inverted": true,
-                                            "type": "apoli:entity_type",
-                                            "entity_type": "minecraft:player"
-                                        },
-                                        {
-                                            "type": "apoli:living"
-                                        }
-                                    ]
-                                }
-                            }
-                        ]
+            "type": "apoli:raycast",
+            "distance": 1.5,
+            "fluid_handling": "none",
+            "shape_type": "outline",
+            "radius": 0.25,
+            "bientity_condition": {
+                "type": "apoli:all_of",
+                "conditions": [
+                    {
+                        "type": "apoli:actor_condition",
+                        "condition": {
+                            "type": "apoli:passenger",
+                            "comparison": "==",
+                            "compare_to": 0
+                        }
                     },
-                    "bientity_action": {
-                        "type": "apoli:actor_action",
-                        "action": {
-                            "type": "apoli:modify_resource",
-                            "resource": "*:*_can-pick-up-condition-boolean",
-                            "modifier": {
-                                "operation": "set_total",
-                                "value": 1
-                            }
+                    {
+                        "type": "apoli:target_condition",
+                        "condition": {
+                            "type": "apoli:all_of",
+                            "conditions": [
+                                {
+                                    "inverted": true,
+                                    "type": "apoli:entity_type",
+                                    "entity_type": "minecraft:player"
+                                },
+                                {
+                                    "type": "apoli:living"
+                                }
+                            ]
                         }
                     }
+                ]
+            },
+            "hit_action": {
+                "type": "apoli:modify_resource",
+                "resource": "*:*_can-pick-up-condition-boolean",
+                "modifier": {
+                    "operation": "set_total",
+                    "value": "count"
                 }
-            ]
+            },
+            "miss_action": {
+                "type": "apoli:modify_resource",
+                "resource": "*:*_can-pick-up-condition-boolean",
+                "modifier": {
+                    "operation": "set_total",
+                    "value": 0
+                }
+            }
         }
     },
     "can-pick-up-condition-boolean": {
@@ -255,8 +247,8 @@
         "type": "apoli:modify_player_model",
         "model": "apoli:vanilla",
         "animations": {
-            "animation": "origins:lavatura/shake-head",
-            "name": "animation.lavatura.shake-head",
+            "animation": "origins:stride/shake-head",
+            "name": "animation.stride.shake-head",
             "loop": false,
             "condition": {
                 "type": "apoli:resource",
@@ -290,7 +282,7 @@
                     "conditions": [
                         {
                             "type": "origins:origin",
-                            "origin": "origins:lavatura"
+                            "origin": "origins:stride"
                         },
                         {
                             "type": "apoli:passenger",
@@ -322,7 +314,7 @@
                     "action": {
                         "type": "apoli:apply_effect",
                         "effect": {
-                            "effect": "origins:lavaturas-gift-effect",
+                            "effect": "origins:strides-gift-effect",
                             "duration": 200
                         }
                     }
@@ -347,7 +339,7 @@
                 "actions": [
                     {
                         "type": "apoli:trigger_cooldown",
-                        "power": "origins:lavatura/vectura/for-origin_shake-head-trigger"
+                        "power": "origins:stride/vectura_shake-head-trigger"
                     },
                     {
                         "type": "apoli:play_sound",

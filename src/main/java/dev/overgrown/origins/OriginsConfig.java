@@ -19,7 +19,8 @@ public final class OriginsConfig {
 
     public static final List<String> GUI_THEMES = List.of("seasonal", "default", "rainbow", "hallow", "frigid", "gilded");
 
-    public static final String DEFAULT_SCREEN = "origins:classic";
+    public static final String DEFAULT_SELECTION_SCREEN = "origins:grid";
+    public static final String DEFAULT_VIEW_SCREEN = "origins:classic";
 
     private record Data(String guiTheme, Optional<Boolean> seasonalGui, Optional<String> selectionScreen,
                         Optional<String> viewScreen) {
@@ -32,8 +33,8 @@ public final class OriginsConfig {
     }
 
     private static String guiTheme = "seasonal";
-    private static String selectionScreen = DEFAULT_SCREEN;
-    private static String viewScreen = DEFAULT_SCREEN;
+    private static String selectionScreen = DEFAULT_SELECTION_SCREEN;
+    private static String viewScreen = DEFAULT_VIEW_SCREEN;
     private static boolean loaded = false;
 
     private OriginsConfig() {}
@@ -62,7 +63,7 @@ public final class OriginsConfig {
 
     public static void setSelectionScreen(String value) {
         if (!loaded) load();
-        String id = normalizeScreen(value);
+        String id = normalizeScreen(value, DEFAULT_SELECTION_SCREEN);
         if (id.equals(selectionScreen)) return;
         selectionScreen = id;
         write(path());
@@ -75,19 +76,19 @@ public final class OriginsConfig {
 
     public static void setViewScreen(String value) {
         if (!loaded) load();
-        String id = normalizeScreen(value);
+        String id = normalizeScreen(value, DEFAULT_VIEW_SCREEN);
         if (id.equals(viewScreen)) return;
         viewScreen = id;
         write(path());
     }
 
-    public static String normalizeScreen(@Nullable String raw) {
+    public static String normalizeScreen(@Nullable String raw, String fallback) {
         String value = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
         ResourceLocation id = value.isEmpty() ? null
             : ResourceLocation.tryParse(value.indexOf(':') < 0 ? "origins:" + value : value);
         if (id != null) return id.toString();
-        Origins.LOGGER.warn("[Origins] '{}' isn't a screen id, so {} is used.", raw, DEFAULT_SCREEN);
-        return DEFAULT_SCREEN;
+        Origins.LOGGER.warn("[Origins] '{}' isn't a screen id, so {} is used.", raw, fallback);
+        return fallback;
     }
 
     private static Path path() {
@@ -105,8 +106,8 @@ public final class OriginsConfig {
                 String theme = normalize(data.guiTheme());
                 guiTheme = !"seasonal".equals(theme) ? theme
                     : (data.seasonalGui().orElse(true) ? "seasonal" : "default");
-                selectionScreen = data.selectionScreen().map(OriginsConfig::normalizeScreen).orElse(DEFAULT_SCREEN);
-                viewScreen = data.viewScreen().map(OriginsConfig::normalizeScreen).orElse(DEFAULT_SCREEN);
+                selectionScreen = data.selectionScreen().map(id -> normalizeScreen(id, DEFAULT_SELECTION_SCREEN)).orElse(DEFAULT_SELECTION_SCREEN);
+                viewScreen = data.viewScreen().map(id -> normalizeScreen(id, DEFAULT_VIEW_SCREEN)).orElse(DEFAULT_VIEW_SCREEN);
                 if (parsed.isPresent() && (data.selectionScreen().isEmpty() || data.viewScreen().isEmpty())) write(path);
             } else {
                 write(path);

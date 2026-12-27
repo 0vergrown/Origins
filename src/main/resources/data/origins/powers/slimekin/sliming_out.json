@@ -1,6 +1,4 @@
 {
-    "name": "Sliming Out",
-    "description": "You can throw out a chunk of your body forward, which will start to bounce off walls and deal damage when it hits something!",
     "type": "apoli:fire_projectile",
     "texture_location": "minecraft:textures/item/slime_ball.png",
     "key": "key.origins.secondary_active",

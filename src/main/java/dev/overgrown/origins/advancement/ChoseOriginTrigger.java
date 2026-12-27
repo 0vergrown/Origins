@@ -2,6 +2,7 @@ package dev.overgrown.origins.advancement;
 
 import com.google.gson.JsonObject;
 import dev.overgrown.origins.Origins;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.DeserializationContext;
@@ -25,7 +26,7 @@ public final class ChoseOriginTrigger extends SimpleCriterionTrigger<ChoseOrigin
     protected TriggerInstance createInstance(JsonObject json, ContextAwarePredicate player,
                                              DeserializationContext context) {
         ResourceLocation origin = json.has("origin")
-            ? new ResourceLocation(GsonHelper.getAsString(json, "origin")) : null;
+            ? RenamedOrigins.current(new ResourceLocation(GsonHelper.getAsString(json, "origin"))) : null;
         ResourceLocation layer = json.has("layer")
             ? new ResourceLocation(GsonHelper.getAsString(json, "layer")) : null;
         return new TriggerInstance(player, origin, layer);

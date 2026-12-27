@@ -3,14 +3,12 @@ package dev.overgrown.origins.storage;
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.component.PlayerOriginsAttachment;
 import dev.overgrown.origins.component.PlayerOriginsImpl;
-import dev.overgrown.origins.network.OriginsServerNetwork;
 import dev.overgrown.origins.origin.Origin;
 import dev.overgrown.origins.origin.OriginLayers;
 import dev.overgrown.origins.origin.OriginManager;
 import dev.overgrown.origins.origin.OriginRegistry;
 import dev.overgrown.origins.storage.StoredData.StoredOrigin;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -45,9 +43,7 @@ public final class OriginStorage {
         if (stored == null) return false;
         ResourceLocation layerId = layerOverride != null ? layerOverride : stored.layer();
         if (OriginLayers.get(layerId) == null || OriginRegistry.get(stored.origin()) == null) return false;
-        OriginManager.chooseOrigin(holder, layerId, stored.origin(), false);
-        MinecraftServer server = holder.getServer();
-        if (server != null) OriginsServerNetwork.broadcastPlayerOrigins(server, holder);
+        OriginManager.giveOrigin(holder, layerId, stored.origin());
         if (clear) data.removeOrigin(key);
         return true;
     }

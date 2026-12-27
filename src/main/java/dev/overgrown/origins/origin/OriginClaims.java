@@ -26,7 +26,7 @@ public final class OriginClaims extends SavedData {
         .<Set<UUID>>xmap(LinkedHashSet::new, List::copyOf);
 
     private static final Codec<Map<ResourceLocation, Map<ResourceLocation, Set<UUID>>>> CODEC =
-        Codec.unboundedMap(ResourceLocation.CODEC, Codec.unboundedMap(ResourceLocation.CODEC, HOLDERS));
+        Codec.unboundedMap(ResourceLocation.CODEC, Codec.unboundedMap(RenamedOrigins.CODEC, HOLDERS));
 
     private final Map<ResourceLocation, Map<ResourceLocation, Set<UUID>>> byLayer = new HashMap<>();
 

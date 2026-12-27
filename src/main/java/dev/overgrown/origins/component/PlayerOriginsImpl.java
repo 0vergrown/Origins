@@ -3,6 +3,7 @@ package dev.overgrown.origins.component;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.origins.origin.OriginRegistry;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 public final class PlayerOriginsImpl {
@@ -23,6 +25,7 @@ public final class PlayerOriginsImpl {
     private int lives = -1;
     private int sleepsUntilRandomise = -1;
     private boolean firstJoinDone = false;
+    private boolean selectionCompleted = false;
 
     public PlayerOriginsImpl() {
         this.originsByLayer = new HashMap<>();
@@ -36,7 +39,8 @@ public final class PlayerOriginsImpl {
                              Map<ResourceLocation, ResourceLocation> activeSwaps,
                              Map<ResourceLocation, List<ResourceLocation>> grantedPool,
                              boolean selectingOrigin,
-                             int livesUntilRandomise, int lives, int sleepsUntilRandomise, boolean firstJoinDone) {
+                             int livesUntilRandomise, int lives, int sleepsUntilRandomise, boolean firstJoinDone,
+                             Optional<Boolean> selectionCompleted) {
         this.originsByLayer = new HashMap<>(originsByLayer);
         this.pinnedLayers = new HashSet<>(pinnedLayers);
         this.activeSwaps = new HashMap<>(activeSwaps);
@@ -47,6 +51,7 @@ public final class PlayerOriginsImpl {
         this.lives = lives;
         this.sleepsUntilRandomise = sleepsUntilRandomise;
         this.firstJoinDone = firstJoinDone;
+        this.selectionCompleted = selectionCompleted.orElse(!originsByLayer.isEmpty() && !selectingOrigin);
     }
 
     public boolean hasOrigin(ResourceLocation layerId) {
@@ -174,16 +179,24 @@ public final class PlayerOriginsImpl {
         this.firstJoinDone = value;
     }
 
+    public boolean selectionCompleted() {
+        return selectionCompleted;
+    }
+
+    public void markSelectionCompleted() {
+        this.selectionCompleted = true;
+    }
+
     public static final Codec<PlayerOriginsImpl> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC)
+        Codec.unboundedMap(ResourceLocation.CODEC, RenamedOrigins.CODEC)
             .fieldOf("origins")
             .forGetter(PlayerOriginsImpl::snapshot),
         ResourceLocation.CODEC.listOf().optionalFieldOf("pinned_layers", List.of())
             .forGetter(PlayerOriginsImpl::pinnedSnapshot),
-        Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC)
+        Codec.unboundedMap(ResourceLocation.CODEC, RenamedOrigins.CODEC)
             .optionalFieldOf("active_swaps", Map.of())
             .forGetter(PlayerOriginsImpl::swapSnapshot),
-        Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC.listOf())
+        Codec.unboundedMap(ResourceLocation.CODEC, RenamedOrigins.CODEC.listOf())
             .optionalFieldOf("swap_pool", Map.of())
             .forGetter(PlayerOriginsImpl::poolSnapshot),
         Codec.BOOL.optionalFieldOf("selecting_origin", false)
@@ -195,6 +208,8 @@ public final class PlayerOriginsImpl {
         Codec.INT.optionalFieldOf("sleeps_until_randomise", -1)
             .forGetter(PlayerOriginsImpl::sleepsUntilRandomise),
         Codec.BOOL.optionalFieldOf("first_join_done", false)
-            .forGetter(PlayerOriginsImpl::firstJoinDone)
+            .forGetter(PlayerOriginsImpl::firstJoinDone),
+        Codec.BOOL.optionalFieldOf("selection_completed")
+            .forGetter(state -> Optional.of(state.selectionCompleted))
     ).apply(instance, PlayerOriginsImpl::new));
 }

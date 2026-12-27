@@ -1,0 +1,21 @@
+{
+    "impact": 3,
+    "order": 1,
+    "icon": {
+        "item": "minecraft:warped_fungus"
+    },
+    "powers": [
+        "origins:stride/overlays",
+        "origins:stride/shiver-me-timbers",
+        "origins:stride/nether-spawn",
+        "origins:stride/molten-magma",
+        "origins:stride/vectura",
+        "origins:stride/hot-walker",
+        "origins:stride/fire-immunity",
+        "origins:stride/scrumptious-fungus",
+        "origins:stride/vegetarian",
+        "origins:stride/salire-less",
+        "origins:stride/cold-blooded",
+        "origins:stride/hydrophobia"
+    ]
+}

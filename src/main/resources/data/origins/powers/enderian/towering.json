@@ -1,0 +1,8 @@
+{
+  "type": "apoli:scale",
+  "scale": 1.2,
+  "scale_types": [
+    "width",
+    "height"
+  ]
+}

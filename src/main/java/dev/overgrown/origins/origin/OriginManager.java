@@ -51,15 +51,25 @@ public final class OriginManager {
 
     public static void chooseOrigin(ServerPlayer player, ResourceLocation layerId,
                                     ResourceLocation originId, boolean fromOrb) {
+        if (fillLayer(player, layerId, originId)) finishSelection(player, fromOrb);
+    }
+
+    public static void giveOrigin(ServerPlayer player, ResourceLocation layerId, ResourceLocation originId) {
+        if (!fillLayer(player, layerId, originId)) return;
+        PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
+        if (state.isSelectingOrigin() && hasChosenAllLayers(player, state)) state.setSelectingOrigin(false);
+    }
+
+    public static boolean fillLayer(ServerPlayer player, ResourceLocation layerId, ResourceLocation originId) {
         OriginLayer layer = OriginLayers.get(layerId);
         Origin origin = OriginRegistry.get(originId);
         if (layer == null || origin == null) {
-            Origins.LOGGER.warn("chooseOrigin: unknown layer={} or origin={}", layerId, originId);
-            return;
+            Origins.LOGGER.warn("Cannot set origin {} on layer {}, one of them is not loaded", originId, layerId);
+            return false;
         }
         if (layer.swappable()) {
             SwapManager.grantToPool(player, layerId, originId);
-            return;
+            return false;
         }
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
         SwapManager.revokeSwapGrants(player, layerId);
@@ -67,16 +77,25 @@ public final class OriginManager {
         state.setPinned(layerId, true);
         applyOriginPowers(player, layer, origin);
         reconcileLayers(player);
+        broadcast(player);
+        dev.overgrown.origins.advancement.OriginsCriteria.chose(player, layerId, originId);
+        return true;
+    }
 
+    private static void broadcast(ServerPlayer player) {
         MinecraftServer server = player.getServer();
         if (server != null) OriginsServerNetwork.broadcastPlayerOrigins(server, player);
-        dev.overgrown.origins.advancement.OriginsCriteria.chose(player, layerId, originId);
+    }
 
-        if (hasChosenAllLayers(player, state)) {
-            state.setSelectingOrigin(false);
+    public static void finishSelection(ServerPlayer player, boolean fromOrb) {
+        PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
+        if (!hasChosenAllLayers(player, state)) return;
+        state.setSelectingOrigin(false);
+        if (!state.selectionCompleted()) {
+            state.markSelectionCompleted();
             ModifyPlayerSpawnHandler.teleportToModifiedSpawn(player);
-            ActionOnCallbackPower.fireChosen(player, fromOrb);
         }
+        ActionOnCallbackPower.fireChosen(player, fromOrb);
     }
 
     public static void removeOrigin(ServerPlayer player, ResourceLocation layerId) {
@@ -93,6 +112,7 @@ public final class OriginManager {
         if (container != null) container.removeAllFromSource(sourceFor(layerId));
         state.clearOrigin(layerId);
         reconcileLayers(player);
+        broadcast(player);
     }
 
     public static boolean transferOrigin(ServerPlayer donor, ServerPlayer recipient,
@@ -122,27 +142,19 @@ public final class OriginManager {
         }
 
         boolean any = false;
-        boolean donorChanged = false;
         for (ResourceLocation originId : moving) {
             if (OriginRegistry.get(originId) == null || originId.equals(OriginRegistry.EMPTY_ID)) continue;
             if (destination.swappable()) {
                 if (!SwapManager.grantToPool(recipient, toLayer, originId)) continue;
             } else {
-                chooseOrigin(recipient, toLayer, originId, false);
+                giveOrigin(recipient, toLayer, originId);
             }
             any = true;
             if (donor != recipient) copyResources(donor, recipient, originId);
             if (copy || (donor == recipient && fromLayer.equals(toLayer))) continue;
-            if (takeFromDonor(donor, fromLayer, originId)) donorChanged = true;
+            takeFromDonor(donor, fromLayer, originId);
         }
-        if (!any) return false;
-
-        MinecraftServer server = recipient.getServer();
-        if (server != null) {
-            OriginsServerNetwork.broadcastPlayerOrigins(server, recipient);
-            if (donorChanged && donor != recipient) OriginsServerNetwork.broadcastPlayerOrigins(server, donor);
-        }
-        return true;
+        return any;
     }
 
     private static OriginSelection effectiveSelection(ResourceLocation fromLayer, @Nullable OriginSelection selection) {
@@ -189,8 +201,7 @@ public final class OriginManager {
         state.setPinned(layerId, true);
         applyOriginPowers(player, layer, origin);
         reconcileLayers(player);
-        MinecraftServer server = player.getServer();
-        if (server != null) OriginsServerNetwork.broadcastPlayerOrigins(server, player);
+        broadcast(player);
         return true;
     }
 
@@ -201,8 +212,6 @@ public final class OriginManager {
         if (state == null || state.poolOf(swapLayerId).contains(toOriginId)) return false;
         if (!SwapManager.grantToPool(player, swapLayerId, toOriginId)) return false;
         SwapManager.revokeFromPool(player, swapLayerId, fromOriginId);
-        MinecraftServer server = player.getServer();
-        if (server != null) OriginsServerNetwork.broadcastPlayerOrigins(server, player);
         return true;
     }
 
@@ -228,14 +237,14 @@ public final class OriginManager {
         if (table != null) target.setAuxDoubles(powerId, table.clone());
     }
 
-    private static boolean takeFromDonor(ServerPlayer donor, ResourceLocation fromLayer, ResourceLocation originId) {
+    private static void takeFromDonor(ServerPlayer donor, ResourceLocation fromLayer, ResourceLocation originId) {
         PlayerOriginsImpl state = PlayerOriginsAttachment.get(donor);
-        if (state == null) return false;
+        if (state == null) return;
         if (originId.equals(state.getOrigin(fromLayer))) {
             removeOrigin(donor, fromLayer);
-            return true;
+        } else {
+            SwapManager.revokeFromAnyPool(donor, fromLayer, originId);
         }
-        return SwapManager.revokeFromAnyPool(donor, fromLayer, originId);
     }
 
     public static void reapplyAll(ServerPlayer player) {
@@ -292,22 +301,13 @@ public final class OriginManager {
         return chose;
     }
 
-    public static boolean openChoice(ServerPlayer player, PlayerOriginsImpl state, OriginLayer layer, boolean fromOrb) {
+    public static void openChoice(ServerPlayer player, PlayerOriginsImpl state, OriginLayer layer, boolean fromOrb) {
         if (dev.overgrown.apoli.compat.FakePlayers.isBot(player)) {
             state.setSelectingOrigin(false);
-            return false;
+            return;
         }
         state.setSelectingOrigin(true);
         OriginsServerNetwork.openChooseScreen(player, layer, fromOrb);
-        return true;
-    }
-
-    public static void finishAutomaticChoice(ServerPlayer player) {
-        PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
-        if (!hasChosenAllLayers(player, state)) return;
-        state.setSelectingOrigin(false);
-        ModifyPlayerSpawnHandler.teleportToModifiedSpawn(player);
-        ActionOnCallbackPower.fireChosen(player, false);
     }
 
     private static boolean dependenciesSettled(Player player, PlayerOriginsImpl state, OriginLayer layer) {
@@ -464,11 +464,20 @@ public final class OriginManager {
             if (container.sourcesOf(power).contains(source)) current.add(power);
         }
         for (ResourceLocation power : current) {
-            if (!desired.contains(power)) container.removePower(power, source);
+            if (desired.contains(power)) continue;
+            container.removePower(power, source);
+            if (!holds(entity, layer, origin)) return;
         }
         for (ResourceLocation power : origin.powers()) {
-            if (!current.contains(power)) container.addPower(power, source);
+            if (current.contains(power)) continue;
+            container.addPower(power, source);
+            if (!holds(entity, layer, origin)) return;
         }
+    }
+
+    private static boolean holds(LivingEntity entity, OriginLayer layer, Origin origin) {
+        PlayerOriginsImpl state = PlayerOriginsAttachment.get(entity);
+        return state != null && origin.id().equals(state.getOrigin(layer.id()));
     }
 
     public static void refreshClaims(ServerPlayer player) {
@@ -511,11 +520,7 @@ public final class OriginManager {
     }
 
     public static boolean hasChosenAllLayers(Player player, PlayerOriginsImpl state) {
-        for (OriginLayer layer : OriginLayers.enabledFor(player)) {
-            if (!hasChoosableOrigins(player, layer)) continue;
-            if (!state.hasOrigin(layer.id())) return false;
-        }
-        return true;
+        return firstUnchosenLayer(player, state) == null;
     }
 
     public static void clearAllLayers(ServerPlayer player) {
