@@ -10,7 +10,7 @@
 		},
 		"food_component": {
 			"hunger": 5,
-			"saturation": 2.5,
+			"saturation": 0.25,
 			"effect": {
 				"effect": "minecraft:speed",
 				"duration": 300

@@ -11,6 +11,7 @@ import dev.overgrown.origins.origin.OriginManager;
 import dev.overgrown.origins.origin.OriginRegistry;
 import dev.overgrown.origins.origin.SwapManager;
 import dev.overgrown.origins.storage.OriginStorage;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -22,7 +23,7 @@ public final class GrantOriginAction implements ActionType<EntityCtx, GrantOrigi
     public MapCodec<Cfg> codec() {
         return dev.overgrown.apoli.alias.AliasingMapCodec.wrap(
             RecordCodecBuilder.mapCodec(i -> i.group(
-                ResourceLocation.CODEC.fieldOf("origin").forGetter(Cfg::origin),
+                RenamedOrigins.CODEC.fieldOf("origin").forGetter(Cfg::origin),
                 ResourceLocation.CODEC.optionalFieldOf("layer", OriginStorage.DEFAULT_LAYER).forGetter(Cfg::layer),
                 Codec.BOOL.optionalFieldOf("to_pool", false).forGetter(Cfg::toPool)
             ).apply(i, Cfg::new)),
@@ -44,6 +45,6 @@ public final class GrantOriginAction implements ActionType<EntityCtx, GrantOrigi
             if (poolLayer != null) SwapManager.grantToPool(player, poolLayer, cfg.origin);
             return;
         }
-        OriginManager.chooseOrigin(player, cfg.layer, cfg.origin, false);
+        OriginManager.giveOrigin(player, cfg.layer, cfg.origin);
     }
 }

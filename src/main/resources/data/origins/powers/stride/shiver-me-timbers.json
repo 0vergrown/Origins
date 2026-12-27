@@ -1,5 +1,4 @@
-{"name": "NAME",
-	"description": "DESCRIPTION",
+{
 	"hidden": true,
 	"type": "apoli:shaking",
 	"condition": {

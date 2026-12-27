@@ -25,10 +25,10 @@ public final class OriginPattern {
 
     public static DataResult<OriginPattern> parse(String raw) {
         if (raw.indexOf(WILDCARD) < 0) {
-            ResourceLocation id = ResourceLocation.tryParse(raw);
-            return id == null
-                ? DataResult.error(() -> "Not a valid origin id: " + raw)
-                : DataResult.success(new OriginPattern(raw, id, id.getNamespace(), id.getPath()));
+            ResourceLocation parsed = ResourceLocation.tryParse(raw);
+            if (parsed == null) return DataResult.error(() -> "Not a valid origin id: " + raw);
+            ResourceLocation id = RenamedOrigins.current(parsed);
+            return DataResult.success(new OriginPattern(raw, id, id.getNamespace(), id.getPath()));
         }
         int colon = raw.indexOf(':');
         String namespace = colon < 0 ? String.valueOf(WILDCARD) : raw.substring(0, colon);

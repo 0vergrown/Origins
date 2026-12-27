@@ -26,7 +26,7 @@ Origins includes 12 species by default. Each one is defined through Apoli data, 
 | Phantom       | Half-human, half-phantom. Can switch between forms.                                |
 | Feline        | Cat-like grace: always lands on its feet, and creepers steer clear.                |
 | Elytrian      | At home flying through open skies, but uncomfortable in tight, low spaces.         |
-| Enderian      | Born of the Ender Dragon. Can teleport, but takes damage from water.               |
+| Enderian      | Born of the Ender Dragon. Tall and able to teleport, but takes damage from water.  |
 | Shulk         | Related to the Shulker, with shell-like skin for protection.                       |
 | Buzzborne     | Half-bee, half-human. Can fly, gather honey and extract the essence of flowers.    |
 | Slimekin      | Humanoid slime race. Bounces around and splits in half.                            |
@@ -34,7 +34,7 @@ Origins includes 12 species by default. Each one is defined through Apoli data, 
 ## Features
 
 - Origin layers sort origins into separate layers that players choose from independently, such as a species layer and a class layer. Each layer has its own selection rules, data pack merge and replacement behavior, and conditions for when it can be chosen.
-- The choose-origin screen comes in a classic layout, whose artwork changes with the in-game calendar date and includes seasonal themes by default, and a grid layout with search, sort and pages.
+- The choose-origin screen is a grid with search, sort and pages. A classic layout that shows one origin at a time is in the config. The artwork changes with the calendar date and includes seasonal themes by default.
 - Badges are small icons on power tooltips that point out things like a bound keybind, a crafting recipe unlock or an extra note.
 - The Orb of Origin is a craftable or obtainable item that lets players change their origin whenever they want.
 - The built-in randomizer gives a player a new origin on death, after sleeping or through a command, and a lives counter can set how many lives a player gets before it starts. It needs no separate add-on.

@@ -1,5 +1,6 @@
 package dev.overgrown.origins.origin;
 
+import dev.overgrown.apoli.power.builtin.ModifyPlayerSpawnHandler;
 import dev.overgrown.origins.component.PlayerOriginsAttachment;
 import dev.overgrown.origins.component.PlayerOriginsImpl;
 import dev.overgrown.origins.network.OriginsServerNetwork;
@@ -71,7 +72,13 @@ public final class OriginRandomizer {
         public String key() { return key; }
     }
 
-    public static void randomise(ServerPlayer player, OriginLayer layer, Reason reason) {
+    private static boolean randomise(ServerPlayer player, List<OriginLayer> layers, Reason reason) {
+        boolean filled = false;
+        for (OriginLayer layer : layers) filled |= randomise(player, layer, reason);
+        return filled;
+    }
+
+    private static boolean randomise(ServerPlayer player, OriginLayer layer, Reason reason) {
         OriginLayer.RandomiserConfig cfg = layer.randomiser();
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
         ResourceLocation current = state.getOrigin(layer.id());
@@ -84,9 +91,8 @@ public final class OriginRandomizer {
             pick = roll(player, layer, cfg.allowDuplicate() ? null : current);
             rolled = true;
         }
-        if (pick == null) return;
+        if (pick == null || !OriginManager.fillLayer(player, layer.id(), pick)) return false;
 
-        OriginManager.chooseOrigin(player, layer.id(), pick, false);
         if (rolled) {
             OriginsServerNetwork.sendOriginRoll(player, layer, pick);
         }
@@ -97,6 +103,7 @@ public final class OriginRandomizer {
             player.getServer().getPlayerList().broadcastSystemMessage(
                 Component.translatable("origins.randomiser." + reason.key(), player.getDisplayName(), name), false);
         }
+        return true;
     }
 
     public static void onDeath(ServerPlayer player) {
@@ -121,7 +128,10 @@ public final class OriginRandomizer {
 
         if (state.livesUntilRandomise() <= 0) {
             state.setLivesUntilRandomise(driver.deathsBetween());
-            for (OriginLayer layer : layers) randomise(player, layer, Reason.DEATH);
+            if (randomise(player, layers, Reason.DEATH)) {
+                if (player.getRespawnPosition() == null) ModifyPlayerSpawnHandler.teleportToModifiedSpawn(player);
+                OriginManager.finishSelection(player, false);
+            }
         } else if (driver.deathsBetween() > 1 && driver.broadcastMessages()) {
             player.sendSystemMessage(Component.translatable("origins.randomiser.deaths_until", state.livesUntilRandomise()));
         }
@@ -137,7 +147,7 @@ public final class OriginRandomizer {
         state.setSleepsUntilRandomise(state.sleepsUntilRandomise() - 1);
         if (state.sleepsUntilRandomise() <= 0) {
             state.setSleepsUntilRandomise(driver.sleepsBetween());
-            for (OriginLayer layer : layers) randomise(player, layer, Reason.SLEEP);
+            if (randomise(player, layers, Reason.SLEEP)) OriginManager.finishSelection(player, false);
         } else if (driver.sleepsBetween() > 1 && driver.broadcastMessages()) {
             player.sendSystemMessage(Component.translatable("origins.randomiser.sleeps_until", state.sleepsUntilRandomise()));
         }
@@ -151,8 +161,7 @@ public final class OriginRandomizer {
         List<OriginLayer> layers = randomiserLayers(player, OriginLayer.RandomiserConfig::onFirstJoin);
         if (layers.isEmpty()) return false;
         seed(state, layers.get(0).randomiser());
-        for (OriginLayer layer : layers) randomise(player, layer, Reason.FIRST_JOIN);
-        return true;
+        return randomise(player, layers, Reason.FIRST_JOIN);
     }
 
     private static List<OriginLayer> randomiserLayers(ServerPlayer player,

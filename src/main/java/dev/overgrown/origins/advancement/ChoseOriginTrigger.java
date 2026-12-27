@@ -3,6 +3,7 @@ package dev.overgrown.origins.advancement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.apoli.codec.IdCodecs;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
@@ -27,7 +28,7 @@ public final class ChoseOriginTrigger extends SimpleCriterionTrigger<ChoseOrigin
                                   Optional<ResourceLocation> layer) implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(i -> i.group(
             EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-            IdCodecs.ID.optionalFieldOf("origin").forGetter(TriggerInstance::origin),
+            RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(TriggerInstance::origin),
             IdCodecs.ID.optionalFieldOf("layer").forGetter(TriggerInstance::layer)
         ).apply(i, TriggerInstance::new));
 

@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.apoli.action.ActionType;
 import dev.overgrown.apoli.condition.context.EntityCtx;
 import dev.overgrown.origins.origin.SwapManager;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
@@ -41,7 +42,7 @@ public final class ForceSwapAction implements ActionType<EntityCtx, ForceSwapAct
         return RecordCodecBuilder.mapCodec(i -> i.group(
             Mode.CODEC.optionalFieldOf("mode", Mode.LINEAR).forGetter(Cfg::mode),
             ResourceLocation.CODEC.optionalFieldOf("layer").forGetter(Cfg::layer),
-            ResourceLocation.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
+            RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
             Codec.BOOL.optionalFieldOf("include_main", true).forGetter(Cfg::includeMain)
         ).apply(i, Cfg::new));
     }

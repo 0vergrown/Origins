@@ -1,6 +1,4 @@
 {
-    "name": "Split",
-    "description": "You are able to split yourself into two, which will summon a clone of you. You will lose half of your health and size, but you can use a slime ball to add more slime!",
     "type": "origins:multiple",
 
     "as": {

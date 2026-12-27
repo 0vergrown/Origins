@@ -25,13 +25,18 @@ public final class MobOrigins {
     private MobOrigins() {}
 
     public static boolean set(LivingEntity mob, ResourceLocation layerId, ResourceLocation originId) {
+        if (!fillLayer(mob, layerId, originId)) return false;
+        ActionOnCallbackPower.fireChosen(mob, false);
+        return true;
+    }
+
+    public static boolean fillLayer(LivingEntity mob, ResourceLocation layerId, ResourceLocation originId) {
         OriginLayer layer = OriginLayers.get(layerId);
         Origin origin = OriginRegistry.get(originId);
         if (layer == null || origin == null || layer.swappable()) return false;
         PlayerOriginsAttachment.getOrCreate(mob).setOrigin(layerId, originId);
         OriginManager.applyOriginPowers(mob, layer, origin);
         OriginsServerNetwork.broadcastMobOrigins(mob);
-        ActionOnCallbackPower.fireChosen(mob, false);
         return true;
     }
 

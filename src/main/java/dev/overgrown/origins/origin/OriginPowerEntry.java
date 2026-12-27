@@ -21,10 +21,10 @@ public record OriginPowerEntry(@Nullable EntityCondition condition, List<Resourc
     }
 
     public static final Codec<OriginPowerEntry> CODEC = Codec.either(
-        ResourceLocation.CODEC,
+        RenamedOrigins.CODEC,
         RecordCodecBuilder.<OriginPowerEntry>create(instance -> instance.group(
             dev.overgrown.apoli.codec.LoggedOptionalField.strict("condition", EntityCondition.CODEC).forGetter(e -> Optional.ofNullable(e.condition())),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("powers", List.of()).forGetter(OriginPowerEntry::powers)
+            RenamedOrigins.CODEC.listOf().optionalFieldOf("powers", List.of()).forGetter(OriginPowerEntry::powers)
         ).apply(instance, (condition, powers) -> new OriginPowerEntry(condition.orElse(null), powers)))
     ).xmap(
         either -> either.map(id -> new OriginPowerEntry(null, List.of(id)), Function.identity()),

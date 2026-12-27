@@ -8,6 +8,7 @@ import dev.overgrown.origins.origin.OriginLayer;
 import dev.overgrown.origins.origin.OriginLayers;
 import dev.overgrown.origins.origin.OriginManager;
 import dev.overgrown.origins.origin.OriginRegistry;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,11 @@ public final class OrbOfOriginItem extends Item {
         return stack;
     }
 
+    private static @Nullable ResourceLocation readOrigin(ItemStack stack) {
+        ResourceLocation id = read(stack, ORIGIN_KEY);
+        return id == null ? null : RenamedOrigins.current(id);
+    }
+
     private static @Nullable ResourceLocation read(ItemStack stack, String key) {
         CompoundTag tag = readData(stack);
         if (tag == null || !tag.contains(key)) return null;
@@ -72,7 +78,7 @@ public final class OrbOfOriginItem extends Item {
         OriginLayer layer = OriginLayers.get(layerId);
         if (layer == null || layer.swappable()) return InteractionResultHolder.fail(stack);
 
-        ResourceLocation originId = read(stack, ORIGIN_KEY);
+        ResourceLocation originId = readOrigin(stack);
         if (originId != null) {
             if (OriginRegistry.get(originId) == null) return InteractionResultHolder.fail(stack);
             OriginManager.chooseOrigin(player, layerId, originId, true);
@@ -80,7 +86,6 @@ public final class OrbOfOriginItem extends Item {
             OriginManager.removeOrigin(player, layerId);
             PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
             OriginManager.openChoice(player, state, layer, true);
-            OriginsServerNetwork.broadcastPlayerOrigins(player.getServer(), player);
         }
         consume(player, stack);
         return InteractionResultHolder.success(stack);
@@ -95,7 +100,7 @@ public final class OrbOfOriginItem extends Item {
         if (layerId == null) return;
         OriginLayer layer = OriginLayers.get(layerId);
         Component layerName = layer == null ? Component.literal(layerId.toString()) : layer.name();
-        ResourceLocation originId = read(stack, ORIGIN_KEY);
+        ResourceLocation originId = readOrigin(stack);
         if (originId == null) {
             lines.add(Component.translatable("item.origins.orb_of_origin.layer_generic", layerName)
                 .withStyle(ChatFormatting.GRAY));

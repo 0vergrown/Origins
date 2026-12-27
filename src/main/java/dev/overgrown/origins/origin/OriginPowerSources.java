@@ -29,7 +29,7 @@ public final class OriginPowerSources {
     private static final class Provider implements PowerSources.Provider {
         @Override
         public @Nullable Collection<ResourceLocation> powersOf(ResourceLocation sourceId) {
-            Origin origin = OriginRegistry.get(sourceId);
+            Origin origin = OriginRegistry.get(RenamedOrigins.current(sourceId));
             if (origin != null) return origin.powers();
 
             OriginLayer layer = OriginLayers.get(sourceId);
@@ -52,11 +52,12 @@ public final class OriginPowerSources {
     private static final class OriginOption implements ApoliSelectorOptions.Handler {
         @Override
         public Predicate<Entity> predicate(ResourceLocation value) {
+            ResourceLocation origin = RenamedOrigins.current(value);
             return entity -> {
                 if (!(entity instanceof LivingEntity living)) return false;
                 PlayerOriginsImpl state = PlayerOriginsAttachment.get(living);
                 if (state == null) return false;
-                return state.snapshot().containsValue(value);
+                return state.snapshot().containsValue(origin);
             };
         }
 

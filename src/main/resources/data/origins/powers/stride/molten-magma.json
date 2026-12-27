@@ -37,7 +37,7 @@
     "disable-magma-block-loot": {
         "type": "apoli:replace_loot_table",
         "replace": {
-            "minecraft:blocks/magma_block": "origins:lavatura/disable-magma-block-loot"
+            "minecraft:blocks/magma_block": "origins:stride/disable-magma-block-loot"
         },
         "condition": {
             "inverted": true,
