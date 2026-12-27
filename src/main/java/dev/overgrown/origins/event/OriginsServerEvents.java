@@ -56,8 +56,8 @@ public final class OriginsServerEvents {
         OriginsServerNetwork.sendOriginCaps(player);
         OriginManager.reapplyAll(player);
 
-        OriginRandomizer.onFirstJoin(player);
-        boolean autoChose = OriginManager.checkAutoChoosingLayers(player, true);
+        boolean filled = OriginRandomizer.onFirstJoin(player);
+        filled |= OriginManager.checkAutoChoosingLayers(player, true);
 
         PlayerOriginsImpl state = PlayerOriginsAttachment.getOrCreate(player);
 
@@ -71,9 +71,10 @@ public final class OriginsServerEvents {
             OriginsServerNetwork.sendPlayerSwapsTo(other, player);
         }
         OriginLayer pending = OriginManager.firstUnchosenLayer(player, state);
-        boolean prompted = pending != null && OriginManager.openChoice(player, state, pending, false);
-        if (!prompted && autoChose) {
-            OriginManager.finishAutomaticChoice(player);
+        if (pending != null) {
+            OriginManager.openChoice(player, state, pending, false);
+        } else if (filled) {
+            OriginManager.finishSelection(player, false);
         }
     }
 

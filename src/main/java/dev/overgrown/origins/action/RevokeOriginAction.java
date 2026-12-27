@@ -9,6 +9,7 @@ import dev.overgrown.origins.origin.OriginLayers;
 import dev.overgrown.origins.origin.OriginManager;
 import dev.overgrown.origins.origin.SwapManager;
 import dev.overgrown.origins.storage.OriginStorage;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -22,7 +23,7 @@ public final class RevokeOriginAction implements ActionType<EntityCtx, RevokeOri
     @Override
     public MapCodec<Cfg> codec() {
         return RecordCodecBuilder.mapCodec(i -> i.group(
-            ResourceLocation.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
+            RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
             ResourceLocation.CODEC.optionalFieldOf("layer", OriginStorage.DEFAULT_LAYER).forGetter(Cfg::layer)
         ).apply(i, Cfg::new));
     }

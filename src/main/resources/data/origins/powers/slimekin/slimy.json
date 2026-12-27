@@ -1,6 +1,4 @@
 {
-    "name": "Slimy",
-    "description": "As a slime you are green and see-through, you also are way bouncier than others! You also jump way higher when you crouch, which can be used to get a boost!",
     "type": "origins:multiple",
     "color": {
         "type": "origins:model_color",

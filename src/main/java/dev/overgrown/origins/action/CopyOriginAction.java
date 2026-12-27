@@ -6,6 +6,7 @@ import dev.overgrown.apoli.action.ActionType;
 import dev.overgrown.apoli.condition.context.BiEntityCtx;
 import dev.overgrown.origins.Origins;
 import dev.overgrown.origins.origin.OriginManager;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -19,7 +20,7 @@ public final class CopyOriginAction implements ActionType<BiEntityCtx, CopyOrigi
         return RecordCodecBuilder.mapCodec(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("from_layer", Origins.id("origin")).forGetter(Cfg::fromLayer),
             ResourceLocation.CODEC.optionalFieldOf("to_layer", Origins.id("copy")).forGetter(Cfg::toLayer),
-            ResourceLocation.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
+            RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
             dev.overgrown.origins.origin.OriginSelection.CODEC.optionalFieldOf("selection").forGetter(Cfg::selection)
         ).apply(i, Cfg::new));
     }

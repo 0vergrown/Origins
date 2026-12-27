@@ -83,7 +83,7 @@ public record OriginLayer(
                     : Style.UNIFORM,
                 style -> style == Style.WEIGHTED ? "weighted" : style == Style.ROLL ? "roll" : "uniform"
             ).optionalFieldOf("style", Style.UNIFORM).forGetter(RandomConfig::style),
-            Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT.xmap(v -> Math.max(0, v), Function.identity()))
+            Codec.unboundedMap(RenamedOrigins.CODEC, Codec.INT.xmap(v -> Math.max(0, v), Function.identity()))
                 .optionalFieldOf("weights", Map.of()).forGetter(RandomConfig::weights),
             Codec.INT.optionalFieldOf("roll_duration", 80).forGetter(RandomConfig::rollDuration)
         ).apply(instance, RandomConfig::new));
@@ -172,7 +172,7 @@ public record OriginLayer(
         static final MapCodec<LegacyRandom> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("allow_random", false).forGetter(LegacyRandom::allow),
             Codec.BOOL.optionalFieldOf("allow_random_unchoosable", false).forGetter(LegacyRandom::allowUnchoosable),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("exclude_random", List.of()).forGetter(LegacyRandom::exclude)
+            RenamedOrigins.CODEC.listOf().optionalFieldOf("exclude_random", List.of()).forGetter(LegacyRandom::exclude)
         ).apply(instance, LegacyRandom::new));
     }
 
@@ -180,7 +180,7 @@ public record OriginLayer(
         static final Codec<RandomBlock> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("allow", true).forGetter(RandomBlock::allow),
             Codec.BOOL.optionalFieldOf("allow_unchoosable", false).forGetter(RandomBlock::allowUnchoosable),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("exclude").forGetter(RandomBlock::exclude),
+            RenamedOrigins.CODEC.listOf().optionalFieldOf("exclude").forGetter(RandomBlock::exclude),
             RandomConfig.CODEC.forGetter(RandomBlock::config)
         ).apply(instance, RandomBlock::new));
     }
@@ -237,7 +237,7 @@ public record OriginLayer(
                 .forGetter(l -> Optional.of(new RandomBlock(l.allowRandom(), l.randomAllowsUnchoosable(),
                     Optional.of(l.excludedFromRandom()), l.random()))),
             LegacyRandom.MAP_CODEC.forGetter(l -> LegacyRandom.NONE),
-            ResourceLocation.CODEC.optionalFieldOf("default_origin").forGetter(l -> Optional.ofNullable(l.defaultOrigin())),
+            RenamedOrigins.CODEC.optionalFieldOf("default_origin").forGetter(l -> Optional.ofNullable(l.defaultOrigin())),
             Codec.BOOL.optionalFieldOf("auto_choose", false).forGetter(OriginLayer::autoChooseIfNoChoice),
             Codec.BOOL.optionalFieldOf("hidden", false).forGetter(OriginLayer::hidden),
             Codec.BOOL.optionalFieldOf("revalidate").forGetter(l -> Optional.of(l.revalidate())),

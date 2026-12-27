@@ -63,7 +63,7 @@ public final class OriginScreens {
 
     public static synchronized ResourceLocation activeChoose() {
         ResourceLocation id = ResourceLocation.tryParse(OriginsConfig.selectionScreen());
-        return id != null && CHOOSE.containsKey(id) ? id : CLASSIC;
+        return id != null && CHOOSE.containsKey(id) ? id : GRID;
     }
 
     public static synchronized ResourceLocation activeView() {

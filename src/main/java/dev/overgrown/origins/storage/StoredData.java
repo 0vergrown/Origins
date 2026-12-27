@@ -2,6 +2,7 @@ package dev.overgrown.origins.storage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,7 +14,7 @@ public final class StoredData {
     public record StoredOrigin(ResourceLocation layer, ResourceLocation origin) {
         public static final Codec<StoredOrigin> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("layer").forGetter(StoredOrigin::layer),
-            ResourceLocation.CODEC.fieldOf("origin").forGetter(StoredOrigin::origin)
+            RenamedOrigins.CODEC.fieldOf("origin").forGetter(StoredOrigin::origin)
         ).apply(i, StoredOrigin::new));
     }
 

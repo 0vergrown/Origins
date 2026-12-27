@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.overgrown.apoli.action.ActionType;
 import dev.overgrown.apoli.condition.context.EntityCtx;
 import dev.overgrown.origins.storage.OriginStorage;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
@@ -17,7 +18,7 @@ public final class StoreOriginAction implements ActionType<EntityCtx, StoreOrigi
     public static final MapCodec<Cfg> CONFIG_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         Codec.STRING.fieldOf("key").forGetter(Cfg::key),
         ResourceLocation.CODEC.optionalFieldOf("layer", OriginStorage.DEFAULT_LAYER).forGetter(Cfg::layer),
-        ResourceLocation.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
+        RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
         Codec.BOOL.optionalFieldOf("clear", false).forGetter(Cfg::clear)
     ).apply(i, Cfg::new));
 

@@ -20,7 +20,7 @@ public record OriginUpgrade(EntityCondition condition, ResourceLocation origin, 
 
     public static final Codec<OriginUpgrade> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         EntityCondition.CODEC.fieldOf("condition").forGetter(OriginUpgrade::condition),
-        dev.overgrown.apoli.codec.IdCodecs.ID.fieldOf("origin").forGetter(OriginUpgrade::origin),
+        RenamedOrigins.CODEC.fieldOf("origin").forGetter(OriginUpgrade::origin),
         TextComponent.CODEC.optionalFieldOf("announcement").forGetter(OriginUpgrade::announcement)
     ).apply(instance, OriginUpgrade::new));
 

@@ -53,7 +53,24 @@
             ]
         }
     },
-    "lava-soild": {
+    "lava-surface": {
+        "type": "apoli:walk_on_fluid",
+        "fluid": "minecraft:lava",
+        "condition": {
+            "type": "apoli:all_of",
+            "conditions": [
+                {
+                    "inverted": true,
+                    "type": "apoli:sneaking"
+                },
+                {
+                    "type": "apoli:power_active",
+                    "power": "*:*_boolean"
+                }
+            ]
+        }
+    },
+    "lava-solid": {
         "type": "apoli:modify_velocity",
         "modifier": {
             "value": 0,
@@ -95,7 +112,7 @@
         "type": "apoli:attribute",
         "modifier": {
             "attribute": "minecraft:generic.movement_speed",
-            "value": "0.33 + origins:lavatura/hot-walker_depth-strider-boost",
+            "value": "0.33 + origins:stride/hot-walker_depth-strider-boost",
             "operation": "multiply_base_multiplicative"
         },
         "condition": {
@@ -135,7 +152,7 @@
             "else_action": {
                 "type": "apoli:change_resource",
                 "resource": "*:*_depth-strider-boost",
-                "change": "-(0.025 + origins:lavatura/hot-walker_depth-strider-boost * 0.05)"
+                "change": "-(0.025 + origins:stride/hot-walker_depth-strider-boost * 0.05)"
             }
         }
     },
@@ -175,11 +192,19 @@
             }
         },
         "bientity_condition": {
-            "type": "apoli:actor_condition",
-            "condition": {
-                "type": "apoli:power_active",
-                "power": "*:*_lava-grounded"
-            }
+            "type": "apoli:all_of",
+            "conditions": [
+                {
+                    "type": "apoli:equal"
+                },
+                {
+                    "type": "apoli:actor_condition",
+                    "condition": {
+                        "type": "apoli:power_active",
+                        "power": "*:*_lava-grounded"
+                    }
+                }
+            ]
         }
     },
     "disable-fall-damage-on-lava": {
@@ -226,16 +251,25 @@
             }
         },
         "entity_action": {
-            "type": "apoli:modify_resource",
-            "resource": "*:*_fov-smoothing-timer",
-            "modifier": {
-                "operation": "set_base",
-                "value": 20
+            "type": "apoli:if_else",
+            "condition": {
+                "type": "apoli:resource",
+                "resource": "*:*_fov-smoothing-timer",
+                "comparison": "<",
+                "compare_to": 20
+            },
+            "if_action": {
+                "type": "apoli:modify_resource",
+                "resource": "*:*_fov-smoothing-timer",
+                "modifier": {
+                    "operation": "set_base",
+                    "value": 25
+                }
             }
         }
     },
     "fov-smoothing-timer": {
         "type": "apoli:cooldown",
-        "cooldown": 20
+        "cooldown": 25
     }
 }

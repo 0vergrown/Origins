@@ -33,9 +33,11 @@ public final class OriginsConfigSection extends ConfigurationScreen.Configuratio
             case "gui_theme" -> cycle(key, OriginsConfig.GUI_THEMES, source.get(),
                 value -> Component.translatable("origins.config.gui_theme." + value), source, target);
             case "selection_screen" -> cycle(key, ids(OriginScreens.chooseScreens()),
-                OriginsConfig.normalizeScreen(source.get()), value -> OriginScreens.chooseName(id(value)), source, target);
+                OriginsConfig.normalizeScreen(source.get(), OriginsConfig.DEFAULT_SELECTION_SCREEN),
+                value -> OriginScreens.chooseName(ResourceLocation.parse(value)), source, target);
             case "view_screen" -> cycle(key, ids(OriginScreens.viewScreens()),
-                OriginsConfig.normalizeScreen(source.get()), value -> OriginScreens.viewName(id(value)), source, target);
+                OriginsConfig.normalizeScreen(source.get(), OriginsConfig.DEFAULT_VIEW_SCREEN),
+                value -> OriginScreens.viewName(ResourceLocation.parse(value)), source, target);
             default -> super.createStringValue(key, tester, source, target);
         };
     }
@@ -61,10 +63,5 @@ public final class OriginsConfigSection extends ConfigurationScreen.Configuratio
             out.add(id.toString());
         }
         return out;
-    }
-
-    private static ResourceLocation id(String value) {
-        ResourceLocation id = ResourceLocation.tryParse(OriginsConfig.normalizeScreen(value));
-        return id == null ? OriginScreens.CLASSIC : id;
     }
 }

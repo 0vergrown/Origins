@@ -7,6 +7,7 @@ import dev.overgrown.apoli.condition.context.EntityCtx;
 import dev.overgrown.apoli.power.PowerLookup;
 import dev.overgrown.apoli.power.PowerType;
 import dev.overgrown.origins.Origins;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -27,8 +28,8 @@ public final class ActionOnSwapPower extends PowerType<ActionOnSwapPower.Config>
         return RecordCodecBuilder.mapCodec(i -> i.group(
             dev.overgrown.apoli.codec.LoggedOptionalField.of("entity_action", EntityAction.CODEC).forGetter(Config::entityAction),
             ResourceLocation.CODEC.optionalFieldOf("layer").forGetter(Config::layer),
-            ResourceLocation.CODEC.optionalFieldOf("from_origin").forGetter(Config::fromOrigin),
-            ResourceLocation.CODEC.optionalFieldOf("to_origin").forGetter(Config::toOrigin)
+            RenamedOrigins.CODEC.optionalFieldOf("from_origin").forGetter(Config::fromOrigin),
+            RenamedOrigins.CODEC.optionalFieldOf("to_origin").forGetter(Config::toOrigin)
         ).apply(i, Config::new));
     }
 

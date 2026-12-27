@@ -21,10 +21,10 @@ public record ConditionedOrigin(@Nullable EntityCondition condition, List<Resour
     }
 
     public static final Codec<ConditionedOrigin> CODEC = Codec.either(
-        ResourceLocation.CODEC,
+        RenamedOrigins.CODEC,
         RecordCodecBuilder.<ConditionedOrigin>create(instance -> instance.group(
             dev.overgrown.apoli.codec.LoggedOptionalField.strict("condition", EntityCondition.CODEC).forGetter(co -> Optional.ofNullable(co.condition())),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("origins", List.of()).forGetter(ConditionedOrigin::origins)
+            RenamedOrigins.CODEC.listOf().optionalFieldOf("origins", List.of()).forGetter(ConditionedOrigin::origins)
         ).apply(instance, (condition, origins) -> new ConditionedOrigin(condition.orElse(null), origins)))
     ).xmap(
         either -> either.map(id -> new ConditionedOrigin(null, List.of(id)), Function.identity()),

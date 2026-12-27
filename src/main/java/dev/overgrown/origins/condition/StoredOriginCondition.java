@@ -7,6 +7,7 @@ import dev.overgrown.apoli.condition.ConditionType;
 import dev.overgrown.apoli.condition.context.EntityCtx;
 import dev.overgrown.origins.storage.StoredData;
 import dev.overgrown.origins.storage.StoredDataAttachment;
+import dev.overgrown.origins.origin.RenamedOrigins;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
@@ -19,7 +20,7 @@ public final class StoredOriginCondition implements ConditionType<EntityCtx, Sto
     public MapCodec<Cfg> codec() {
         return RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.optionalFieldOf("key").forGetter(Cfg::key),
-            ResourceLocation.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
+            RenamedOrigins.CODEC.optionalFieldOf("origin").forGetter(Cfg::origin),
             ResourceLocation.CODEC.optionalFieldOf("layer").forGetter(Cfg::layer)
         ).apply(i, Cfg::new));
     }

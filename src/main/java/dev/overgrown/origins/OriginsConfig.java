@@ -12,7 +12,8 @@ import java.util.Locale;
 public final class OriginsConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final String DEFAULT_SCREEN = "origins:classic";
+    public static final String DEFAULT_SELECTION_SCREEN = "origins:grid";
+    public static final String DEFAULT_VIEW_SCREEN = "origins:classic";
 
     private static final ModConfigSpec.BooleanValue SEASONAL_GUI = BUILDER
         .comment("Legacy toggle for the seasonal Origins GUI / Orb theme. Only applies when gui_theme = seasonal;",
@@ -35,12 +36,12 @@ public final class OriginsConfig {
                  "  origins:grid  = every origin of the layer in a grid beside its details.",
                  "Other mods can add more layouts.")
         .translation("origins.config.selection_screen")
-        .define("selection_screen", DEFAULT_SCREEN, value -> value instanceof String id && validScreen(id));
+        .define("selection_screen", DEFAULT_SELECTION_SCREEN, value -> value instanceof String id && validScreen(id));
 
     private static final ModConfigSpec.ConfigValue<String> VIEW_SCREEN = BUILDER
         .comment("Screen that opens when you look at your origins. origins:classic is built in; other mods can add more.")
         .translation("origins.config.view_screen")
-        .define("view_screen", DEFAULT_SCREEN, value -> value instanceof String id && validScreen(id));
+        .define("view_screen", DEFAULT_VIEW_SCREEN, value -> value instanceof String id && validScreen(id));
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -60,16 +61,16 @@ public final class OriginsConfig {
     }
 
     public static String selectionScreen() {
-        return SPEC.isLoaded() ? normalizeScreen(SELECTION_SCREEN.get()) : DEFAULT_SCREEN;
+        return SPEC.isLoaded() ? normalizeScreen(SELECTION_SCREEN.get(), DEFAULT_SELECTION_SCREEN) : DEFAULT_SELECTION_SCREEN;
     }
 
     public static String viewScreen() {
-        return SPEC.isLoaded() ? normalizeScreen(VIEW_SCREEN.get()) : DEFAULT_SCREEN;
+        return SPEC.isLoaded() ? normalizeScreen(VIEW_SCREEN.get(), DEFAULT_VIEW_SCREEN) : DEFAULT_VIEW_SCREEN;
     }
 
-    public static String normalizeScreen(@Nullable String raw) {
+    public static String normalizeScreen(@Nullable String raw, String fallback) {
         ResourceLocation id = parseScreen(raw);
-        return id == null ? DEFAULT_SCREEN : id.toString();
+        return id == null ? fallback : id.toString();
     }
 
     private static boolean validScreen(String raw) {
